@@ -1,0 +1,3 @@
+- insert:
+    - id: sample-code-ocr
+      name: '@local/dsh-sample-code-ocr'

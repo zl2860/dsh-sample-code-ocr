@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-label="复核工作台布局示意">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#16304f" flood-opacity="0.12"/>
+    </filter>
+    <clipPath id="frame"><rect x="24" y="24" width="1152" height="732" rx="16"/></clipPath>
+  </defs>
+  <rect width="1200" height="780" rx="20" fill="#F6F9FC"/>
+  <g filter="url(#shadow)">
+    <rect x="24" y="24" width="1152" height="732" rx="16" fill="#FFFFFF" stroke="#DCE7F1"/>
+  </g>
+  <g clip-path="url(#frame)">
+    <rect x="24" y="24" width="1152" height="84" fill="#FBFCFE"/>
+    <line x1="24" y1="108" x2="1176" y2="108" stroke="#E5EDF5"/>
+    <rect x="44" y="44" width="54" height="28" rx="7" fill="#FFFFFF" stroke="#D5E1ED"/>
+    <text x="71" y="63" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="12" fill="#44596F">返回</text>
+    <text x="116" y="57" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="17" font-weight="700" fill="#1C2D40">复核工作台</text>
+    <text x="116" y="78" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#667C92">已复核 33/96，未复核 63 条，已确认 0 条，已修改 33 条</text>
+    <text x="116" y="98" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="10" fill="#8A9DAF">盒子</text>
+    <rect x="146" y="84" width="146" height="22" rx="6" fill="#FFFFFF" stroke="#D5E1ED"/>
+    <text x="158" y="99" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="10" fill="#2F5E9E">全部盒子 (96)</text>
+    <path d="M278 94 l4 4 4-4" fill="none" stroke="#71869B" stroke-width="1.4" stroke-linecap="round"/>
+    <text x="880" y="54" text-anchor="end" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#667C92">已保存 09:42</text>
+    <rect x="900" y="38" width="156" height="32" rx="8" fill="#2F5E9E"/>
+    <text x="978" y="58" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">选择文件夹并导出</text>
+
+    <rect x="24" y="108" width="270" height="648" fill="#FBFCFE"/>
+    <line x1="294" y1="108" x2="294" y2="756" stroke="#E5EDF5"/>
+    <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+      <rect x="38" y="124" width="40" height="20" rx="6" fill="#EEF4FA"/>
+      <text x="58" y="138" text-anchor="middle" font-size="10" fill="#2F5E9E">全部</text>
+      <text x="84" y="138" font-size="10" fill="#667C92">未复核</text>
+      <text x="122" y="138" font-size="10" fill="#667C92">需复核</text>
+      <text x="160" y="138" font-size="10" fill="#667C92">未识别</text>
+      <text x="198" y="138" font-size="10" fill="#667C92">已修改</text>
+      <text x="236" y="138" font-size="10" fill="#667C92">已确认</text>
+      <line x1="44" y1="154" x2="274" y2="154" stroke="#EDF3F9"/>
+
+      <rect x="44" y="166" width="230" height="58" rx="8" fill="#F2F7FC" stroke="#2F5E9E"/>
+      <rect x="54" y="176" width="77" height="16" rx="4" fill="#E3EEF9"/>
+      <text x="60" y="188" font-size="9" fill="#2F5E9E">盒 20261223-115</text>
+      <text x="140" y="188" font-size="9" fill="#667C92">A1</text>
+      <rect x="218" y="176" width="46" height="16" rx="8" fill="#FFF0DD"/>
+      <text x="241" y="188" text-anchor="middle" font-size="8" fill="#B86B00">需复核</text>
+      <text x="54" y="210" font-size="14" font-weight="700" fill="#1C2D40">4360601006</text>
+
+      <rect x="44" y="230" width="230" height="58" rx="8" fill="#FFFFFF" stroke="#E5EDF5"/>
+      <rect x="54" y="240" width="66" height="16" rx="4" fill="#EEF4FA"/>
+      <text x="60" y="252" font-size="9" fill="#44596F">盒 测试 1223</text>
+      <text x="128" y="252" font-size="9" fill="#667C92">A1</text>
+      <rect x="218" y="240" width="46" height="16" rx="8" fill="#E7F5EF"/>
+      <text x="241" y="252" text-anchor="middle" font-size="8" fill="#1C7C59">已修改</text>
+      <text x="54" y="274" font-size="14" font-weight="700" fill="#1C2D40">6732411890</text>
+
+      <rect x="44" y="294" width="230" height="58" rx="8" fill="#FFFFFF" stroke="#E5EDF5"/>
+      <rect x="54" y="304" width="66" height="16" rx="4" fill="#EEF4FA"/>
+      <text x="60" y="316" font-size="9" fill="#44596F">盒 测试 1223</text>
+      <text x="128" y="316" font-size="9" fill="#667C92">A2</text>
+      <rect x="218" y="304" width="46" height="16" rx="8" fill="#E7F5EF"/>
+      <text x="241" y="316" text-anchor="middle" font-size="8" fill="#1C7C59">已确认</text>
+      <text x="54" y="338" font-size="14" font-weight="700" fill="#1C2D40">4268012</text>
+      <text x="54" y="388" font-size="10" fill="#9AABBB">列表还会继续往下…</text>
+    </g>
+
+    <rect x="294" y="108" width="582" height="648" fill="#F5F8FB"/>
+    <rect x="312" y="108" width="546" height="30" rx="6" fill="#FFFFFF" stroke="#E3ECF4"/>
+    <rect x="322" y="114" width="85" height="18" rx="4" fill="#EEF4FA"/>
+    <text x="329" y="127" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="9" fill="#2F5E9E">盒 测试 1223</text>
+    <text x="414" y="127" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="9" fill="#667C92">A1</text>
+    <rect x="472" y="114" width="46" height="18" rx="9" fill="#FFF0DD"/>
+    <text x="495" y="127" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="9" fill="#B86B00">需复核</text>
+    <text x="548" y="127" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="9" fill="#8A9DAF">photos/001_测试 1223/A1_00001.jpg</text>
+    <rect x="318" y="148" width="534" height="450" rx="8" fill="#FFFFFF" stroke="#E3ECF4"/>
+    <g transform="translate(455 248)">
+      <rect x="0" y="0" width="320" height="220" rx="18" fill="#FFFDF9"/>
+      <rect x="12" y="12" width="296" height="196" rx="12" fill="#F7F3EC"/>
+      <rect x="55" y="58" width="210" height="90" rx="12" fill="#FFFFFF" stroke="#D8CCB9"/>
+      <rect x="72" y="80" width="176" height="46" rx="8" fill="#F4F0E8"/>
+      <text x="160" y="111" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="24" font-weight="700" fill="#2F3D4C">6732411890</text>
+      <rect x="250" y="64" width="20" height="78" rx="8" fill="#EE8B3A"/>
+      <path d="M252 70 H268 M252 82 H268 M252 94 H268 M252 106 H268 M252 118 H268" stroke="#D97727" stroke-width="2" stroke-linecap="round"/>
+      <path d="M50 100 H20 M20 100 V126 M20 126 H11" stroke="#B7A58F" stroke-width="2" stroke-linecap="round"/>
+      <text x="160" y="182" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="10" fill="#9C8B77">标签大图</text>
+    </g>
+    <text x="318" y="628" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="10" fill="#8A9DAF">方向</text>
+    <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="10">
+      <rect x="354" y="614" width="36" height="22" rx="6" fill="#EEF4FA" stroke="#2F5E9E"/>
+      <text x="372" y="629" text-anchor="middle" fill="#2F5E9E">0°</text>
+      <text x="406" y="629" fill="#667C92">90°</text>
+      <text x="438" y="629" fill="#667C92">180°</text>
+      <text x="478" y="629" fill="#667C92">270°</text>
+      <rect x="778" y="614" width="50" height="22" rx="6" fill="#FFFFFF" stroke="#D5E1ED"/>
+      <text x="803" y="629" text-anchor="middle" fill="#44596F">原图</text>
+    </g>
+
+    <rect x="876" y="108" width="300" height="648" fill="#FBFCFE"/>
+    <line x1="876" y1="108" x2="876" y2="756" stroke="#E5EDF5"/>
+    <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+      <rect x="896" y="118" width="46" height="18" rx="9" fill="#FFF0DD"/>
+      <text x="919" y="131" text-anchor="middle" font-size="9" fill="#B86B00">需复核</text>
+      <rect x="950" y="118" width="46" height="18" rx="9" fill="#E7F5EF"/>
+      <text x="973" y="131" text-anchor="middle" font-size="9" fill="#1C7C59">已修改</text>
+      <rect x="1004" y="118" width="74" height="18" rx="9" fill="#EEF4FA"/>
+      <text x="1041" y="131" text-anchor="middle" font-size="9" fill="#44596F">可信度 高</text>
+      <text x="896" y="168" font-size="10" fill="#667C92">识别编号</text>
+      <rect x="896" y="178" width="260" height="38" rx="8" fill="#FFFFFF" stroke="#2F5E9E" stroke-width="1.5"/>
+      <text x="908" y="203" font-size="18" font-weight="700" fill="#1C2D40">6732411890</text>
+      <text x="896" y="246" font-size="10" fill="#667C92">候选</text>
+      <rect x="896" y="256" width="88" height="24" rx="12" fill="#EEF4FA" stroke="#2F5E9E"/>
+      <text x="940" y="272" text-anchor="middle" font-size="9" fill="#2F5E9E">6732411890</text>
+      <rect x="992" y="256" width="88" height="24" rx="12" fill="#FFFFFF" stroke="#D5E1ED"/>
+      <text x="1036" y="272" text-anchor="middle" font-size="9" fill="#44596F">6732411880</text>
+      <rect x="896" y="290" width="88" height="24" rx="12" fill="#FFFFFF" stroke="#D5E1ED"/>
+      <text x="940" y="306" text-anchor="middle" font-size="9" fill="#44596F">6732411896</text>
+      <text x="896" y="346" font-size="10" fill="#667C92">原记录：空</text>
+      <text x="896" y="366" font-size="10" fill="#667C92">备注：两遍首选不一致，请复核</text>
+      <rect x="896" y="650" width="260" height="32" rx="8" fill="#2F5E9E"/>
+      <text x="1026" y="670" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">确认</text>
+      <rect x="896" y="690" width="126" height="32" rx="8" fill="#FFFFFF" stroke="#D5E1ED"/>
+      <text x="959" y="710" text-anchor="middle" font-size="11" fill="#44596F">上一个</text>
+      <rect x="1030" y="690" width="126" height="32" rx="8" fill="#FFFFFF" stroke="#D5E1ED"/>
+      <text x="1093" y="710" text-anchor="middle" font-size="11" fill="#44596F">下一个</text>
+    </g>
+  </g>
+</svg>

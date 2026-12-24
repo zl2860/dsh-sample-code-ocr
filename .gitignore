@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.log
+*.tgz
+样本编码识别结果/

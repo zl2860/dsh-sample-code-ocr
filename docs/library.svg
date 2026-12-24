@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="380" viewBox="0 0 1100 380" role="img" aria-label="持久样本库示意">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#16304f" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#9AB0C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="380" rx="20" fill="#F6F9FC"/>
+  <rect x="24" y="24" width="1052" height="332" rx="18" fill="#FFFFFF" stroke="#DFE8F1"/>
+  <text x="52" y="68" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="19" font-weight="700" fill="#1C2D40">样本库把识别过的记录留在本地</text>
+  <text x="52" y="94" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="12" fill="#61758A">新 ZIP 里出现过的样本直接跳过，不再送给模型。</text>
+
+  <g filter="url(#shadow)"><rect x="52" y="126" width="248" height="134" rx="12" fill="#FFFFFF" stroke="#DCE7F1"/></g>
+  <rect x="72" y="146" width="52" height="38" rx="6" fill="#EEF4FA" stroke="#A9BDD2"/>
+  <path d="M72 156 H108 L114 162 V184 H72 Z" fill="#FFFFFF" stroke="#A9BDD2"/>
+  <text x="140" y="159" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="15" font-weight="700" fill="#1C2D40">新 ZIP</text>
+  <rect x="140" y="171" width="120" height="24" rx="6" fill="#2F5E9E"/>
+  <text x="200" y="188" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">识别新增</text>
+  <text x="72" y="226" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#53687E">只处理库里没有的新图片</text>
+  <text x="72" y="244" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#8396AA">样本 ID 相同就跳过</text>
+
+  <path d="M316 192 H350" stroke="#9AB0C7" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)"><rect x="366" y="116" width="408" height="162" rx="12" fill="#FFFFFF" stroke="#DCE7F1"/></g>
+  <text x="390" y="146" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="15" font-weight="700" fill="#1C2D40">样本库</text>
+  <text x="742" y="146" text-anchor="end" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#667C92">永久保存</text>
+  <line x1="390" y1="158" x2="748" y2="158" stroke="#EDF3F9"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+    <circle cx="400" cy="178" r="4" fill="#2F5E9E"/>
+    <text x="414" y="182" font-size="11" fill="#53687E">s001</text>
+    <text x="470" y="182" font-size="11" fill="#1C2D40">4360601006</text>
+    <rect x="676" y="170" width="66" height="18" rx="9" fill="#E7F5EF"/>
+    <text x="709" y="183" text-anchor="middle" font-size="9" fill="#1C7C59">已复核</text>
+    <circle cx="400" cy="206" r="4" fill="#EE8B3A"/>
+    <text x="414" y="210" font-size="11" fill="#53687E">s002</text>
+    <text x="470" y="210" font-size="11" fill="#1C2D40">2300910520</text>
+    <rect x="676" y="198" width="66" height="18" rx="9" fill="#FFF0DD"/>
+    <text x="709" y="211" text-anchor="middle" font-size="9" fill="#B86B00">未复核</text>
+    <circle cx="400" cy="234" r="4" fill="#1C8A62"/>
+    <text x="414" y="238" font-size="11" fill="#53687E">s003</text>
+    <text x="470" y="238" font-size="11" fill="#1C2D40">LQ2401590</text>
+    <rect x="676" y="226" width="66" height="18" rx="9" fill="#E7F5EF"/>
+    <text x="709" y="239" text-anchor="middle" font-size="9" fill="#1C7C59">已修改</text>
+    <circle cx="400" cy="262" r="4" fill="#9AABBB"/>
+    <text x="414" y="266" font-size="11" fill="#53687E">s004</text>
+    <text x="470" y="266" font-size="11" fill="#1C2D40">0120100466</text>
+    <text x="679" y="267" font-size="9" fill="#8396AA">待导入</text>
+  </g>
+
+  <path d="M792 194 H826" stroke="#9AB0C7" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)"><rect x="846" y="126" width="206" height="134" rx="12" fill="#FFFFFF" stroke="#DCE7F1"/></g>
+  <text x="872" y="162" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="14" font-weight="700" fill="#1C2D40">复核</text>
+  <rect x="872" y="176" width="154" height="30" rx="7" fill="#EEF4FA"/>
+  <text x="949" y="196" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#2F5E9E">按盒查看</text>
+  <text x="872" y="226" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#53687E">改完自动保存</text>
+  <text x="872" y="244" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#53687E">完成一盒就能导出这一盒</text>
+
+  <rect x="52" y="300" width="1000" height="36" rx="8" fill="#EFF6FD"/>
+  <text x="552" y="323" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="11" fill="#2F5E9E">旧版 workbench 的结果会自动并入样本库。删掉一条库记录，下次导入只会补这一条。</text>
+</svg>

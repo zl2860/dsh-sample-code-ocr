@@ -1,0 +1,60 @@
+{
+  "name": "@local/dsh-sample-code-ocr",
+  "version": "0.7.4",
+  "private": true,
+  "type": "module",
+  "description": "Persistent in-DSH sample library with incremental vision OCR, box-aware review, per-box CSV export, and resumable imports.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "test",
+    "docs",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zl2860/dsh-sample-code-ocr.git"
+  },
+  "homepage": "https://github.com/zl2860/dsh-sample-code-ocr#readme",
+  "bugs": {
+    "url": "https://github.com/zl2860/dsh-sample-code-ocr/issues"
+  },
+  "license": "MIT"
+}

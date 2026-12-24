@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sample Code OCR",
+    "description": "Batch-read sample tube labels from Categorizer ZIP exports and organize them into a CSV by box. Put new ZIPs in a folder, open Sample Code OCR in the left sidebar, and press Recognize new: only images not already in the persistent sample library are processed. Results and manual review values are kept. After recognition, the in-DSH review workbench opens automatically; review and filter by box, and once any box is complete choose a folder and export that box. Existing results can be reopened with Continue review, and interrupted imports resume from the last completed image. The plugin calls the DSH vision model (DeepSeek by default), crops labels, tries 0/90/180/270-degree rotations, and preserves multiple candidates. It needs no local OCR engine, Python runtime, or separate API key and uses the same implementation on Windows and macOS."
+  }
+}
