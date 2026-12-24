@@ -2,6 +2,10 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
+[![Version](https://img.shields.io/badge/version-0.7.6-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
+
 用 DSH 里已经配好的视觉模型，读 Categorizer 照片压缩包里的样本管标签。识别出来的盒子、格位、编号和候选值会整理成 CSV，同时留在本地样本库里。
 
 样本库的作用很直接：识别过一次的样本，下一次导入时不会再送给模型。复核可以分几次做完，导出也可以按盒进行。
@@ -102,70 +106,64 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 复核工作台使用的本地服务只监听 `127.0.0.1`，只在 DSH 运行期间存在。样本库、裁剪图、CSV 和检查点都留在本机，不会因为导出被上传到别处。
 
-## 已知限制
+## Known limitations
 
-- 手写小标签会看错。候选值和第二遍读取能减少错误，但复核工作台仍然需要人看。
-- 模型标记为“已识别”的行也可能是错的。高置信度只代表模型自己的判断，不代表它一定读对。
-- 只对 JPEG 做裁切和旋转。PNG、WebP、GIF 会把整张图交给模型；HEIC、TIFF、BMP 会跳过，并写进提示。
-- 一个盒子里有重复编号，或者模型读出的编号和原记录不一致，会标成“需复核”。
-- 当前版本在 macOS 上开发和测试。Windows 使用同一套 Node.js 和网页代码，但没有 Windows 实机验证。
-- 识别工作台的实际界面会跟随 DSH 的浅色或深色主题变化，本文里的图片是布局示意。
+- Handwritten labels can be misread. Candidates and the second read reduce errors, but a person still has to check the workbench
+- A high-confidence reading can still be wrong. Confidence is the model's own judgement, not proof
+- Only JPEG labels are cropped and rotated. PNG, WebP, and GIF images are sent whole. HEIC, TIFF, and BMP are skipped and listed in warnings
+- Duplicate codes in a box, or a code that differs from the original record, mark the row for review
+- Developed and tested on macOS. Windows uses the same Node.js and web code, but there is no Windows test
+- The workbench follows the DSH light or dark theme. The images in this README are layout illustrations
 
-## 常见问题
+## FAQ
 
-左侧栏没有“样本编码识别”。先刷新 DSH。还不行就打开插件页，看插件是否启用，或者有没有安装错误。
+- Q: The Sample Code OCR entry is missing from the sidebar
+  - A: Refresh DSH. If it still does not appear, open the Plugins page and check whether the plugin is enabled or shows an install error
+- Q: Recognition says the model does not support images
+  - A: The current session or default model is not a vision model. Switch to a DeepSeek model that accepts image input, then retry
+- Q: The export button is grey
+  - A: Check the selected box. It still has unreviewed rows, or "All boxes" is selected and some box is unfinished. Switch to a completed box or finish every row
+- Q: I chose a folder, but no export file appeared
+  - A: Check whether the folder picker was cancelled. Cancelling writes nothing. Also make sure the chosen folder exists and is writable
+- Q: Why was a sample not recognized again
+  - A: The library already contains that sample ID. New ZIPs only add images that are not in the library. To run a sample again, remove its row from the library first
+- Q: Where are results from older plugin versions
+  - A: The first library run merges them into the library folder. The original run folders remain as backups
+- Q: Can I recognize only one box
+  - A: The sidebar page handles every box in the folder. The command and agent tool accept `boxes` to limit the run to specific boxes. The page filters by box after recognition
+- Q: Recognition is slow or uses many tokens
+  - A: Rows that need review get a second independent read, which doubles image requests and token use. To make it faster, reduce the candidate count or limit the boxes with tool arguments
+- Q: What does "no build" mean
+  - A: The repository contains the JavaScript and static files that DSH loads directly. There is no compile or bundle step. An install from GitHub is ready to use
 
-识别时提示模型不支持图片。当前会话或默认模型不是视觉模型。在 DSH 里换一个支持图片输入的 DeepSeek 模型，再重试。
+## Development
 
-导出按钮是灰的。先看左侧当前选中的是哪个盒子。那个盒子里还有未复核的记录，或者当前选的是“全部盒子”且还有盒子没做完。切到已经完成的盒子，或者把全部记录复核完。
-
-选了文件夹，但导出没有生成文件。检查弹出的文件夹选择器是否被取消了。取消不会写文件。还要确认所选文件夹存在并且可写。
-
-为什么没有重复识别？样本库里已经有这个样本 ID。新压缩包只补样本库里没有的图片。确实要重新识别某一条，先在样本库里删掉那一条。
-
-旧版本的结果在哪里？第一次用样本库时会自动合并进 `工作台/library/`。原来的 `工作台/<runId>/` 文件夹还留着，作为旧任务备份。
-
-可以只识别某个盒子吗？页面入口默认处理目录里的所有盒子。命令行和助手工具支持 `boxes` 参数，例如只处理“测试 1223”。页面里则是在识别完成后按盒复核和导出。
-
-识别很慢或者 token 用量高。首轮需要复核的标签会做第二遍独立读取，图片请求和 token 用量会翻倍。需要更快的话，可以用工具参数减少候选数量或只处理指定盒子。
-
-“不需要构建”是什么意思？仓库里放的是 DSH 直接加载的 JavaScript 和静态文件，没有编译或打包步骤。从 GitHub 安装后就能用，不需要再跑构建命令。
-
-## 开发
-
-插件不需要构建。修改后直接运行测试：
+The plugin has no build step. Run the tests from the repository root:
 
 ```bash
 cd dsh-sample-code-ocr
 node --test
 ```
 
-代码结构：
+The main files:
 
 ```text
-index.js                 Host 工具、斜杠命令和任务生命周期
-client.js                DSH 客户端页面、复核工作台
-lib/pipeline.mjs         ZIP 解析、标签裁切、模型调用、样本库和检查点
-lib/workbench-server.mjs 本地工作台接口、自动保存和导出
-lib/categorizer.mjs      Categorizer 元数据读取
-locale/                  插件页文案
-test/                    模型解析、裁切、检查点和导出测试
-docs/                    GitHub README 里的示意图
+index.js                 Host tools, slash commands, and task lifecycle
+client.js                DSH page and review workbench
+lib/pipeline.mjs         ZIP parsing, label crops, model calls, library, checkpoints
+lib/workbench-server.mjs Local workbench API, autosave, and export
+lib/categorizer.mjs      Categorizer metadata reader
+locale/                  Plugin page strings
+test/                    Model, crop, checkpoint, and export tests
+docs/                    Diagrams used by this README
 ```
 
-## 当前版本
+## Current version
 
-0.7.5。需要 DSH 0.2.2-rc.3 或更新版本。
+0.7.6. Requires DSH 0.2.2-rc.3 or newer.
 
-## 许可
+## License
 
-本插件采用 MIT 许可
+MIT
 
-以下是条款摘要，完整法律文本见 LICENSE
-
-- 你可以复制、修改、合并、发布、分发、再许可和销售本插件
-- 副本或重要部分需要保留版权声明和本许可声明
-- 本插件按“原样”提供，不附带任何明示或暗示的担保
-- 作者或版权持有人不对任何索赔、损害或其他责任负责
-
-`lib/vendor/jpeg-js` 是第三方组件，保留它自己的许可文件
+See [LICENSE](LICENSE) for the full license text
