@@ -132,7 +132,7 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 插件不需要构建。修改后直接运行测试：
 
 ```bash
-cd sample-code-ocr-plugin
+cd dsh-sample-code-ocr
 node --test
 ```
 
