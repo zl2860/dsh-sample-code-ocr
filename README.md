@@ -106,6 +106,10 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 复核工作台使用的本地服务只监听 `127.0.0.1`，只在 DSH 运行期间存在。样本库、裁剪图、CSV 和检查点都留在本机，不会因为导出被上传到别处。
 
+## 云端网页
+
+手机录入和网页复核另有一个云服务仓库：[sample-code-ocr-cloud](https://github.com/zl2860/sample-code-ocr-cloud)。它用腾讯 COS 存照片，用独立后端做识别，支持邀请码进入网页复核。当前 DSH 插件仍然可以单独使用。
+
 ## Known limitations
 
 - Handwritten labels can be misread. Candidates and the second read reduce errors, but a person still has to check the workbench
