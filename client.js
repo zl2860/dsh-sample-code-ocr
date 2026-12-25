@@ -52,7 +52,16 @@ window.__ModuleLoader__.load({
       warnings: '提示',
       workbench: '打开工作台',
       lastWorkbench: '继续核对',
-      keyHint: 'GLM-OCR API Key 在 DSH 左侧“插件”页打开“样本编码识别”的配置里填写。没有填写时不能识别。',
+      keyHint: '先在这里填写 GLM-OCR API Key，或到 DSH 左侧“插件”页的“样本编码识别”配置里填写。没有 Key 时不能识别。',
+      keyLabel: 'GLM-OCR API Key',
+      keyPlaceholder: '粘贴智谱 API Key',
+      keyReadyPlaceholder: '已配置，可粘贴新 Key 替换',
+      keySave: '保存 Key',
+      keySaving: '保存中…',
+      keyRequired: '请先填写 GLM-OCR API Key。',
+      keyNoSession: '当前没有可用的 DSH 会话，请先打开一个对话再保存 Key。',
+      keyFailed: 'GLM-OCR API Key 保存失败。',
+      keyReady: 'GLM-OCR API Key 已配置，可以识别。',
       privacyShort: '识别时会把图片发给智谱 GLM-OCR。结果会保存下来，之后可以慢慢核对。',
       guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录或粘贴 ZIP 文件路径，再点“识别新增”。',
       guide2: '识别完成后自动进入工作台管理；已有识别结果时，随时点“继续核对”。',
@@ -133,7 +142,16 @@ window.__ModuleLoader__.load({
       warnings: 'Warnings',
       workbench: 'Open workbench',
       lastWorkbench: 'Continue review',
-      keyHint: 'Enter the GLM-OCR API key in the Sample Code OCR configuration under Plugins in DSH. Recognition does not run until a key is saved.',
+      keyHint: 'Enter the GLM-OCR API key here, or in the Sample Code OCR configuration under Plugins in DSH. Recognition does not run without a key.',
+      keyLabel: 'GLM-OCR API key',
+      keyPlaceholder: 'Paste your Zhipu API key',
+      keyReadyPlaceholder: 'Configured. Paste a new key to replace it',
+      keySave: 'Save key',
+      keySaving: 'Saving…',
+      keyRequired: 'Enter the GLM-OCR API key first.',
+      keyNoSession: 'No DSH session is available. Open a conversation before saving the key.',
+      keyFailed: 'The GLM-OCR API key could not be saved.',
+      keyReady: 'GLM-OCR API key is configured. Recognition is available.',
       privacyShort: 'Recognition sends the images to Zhipu GLM-OCR. Results are saved for later review.',
       guide1: 'Import label files: put new ZIPs in a folder, choose it, and press Recognize new.',
       guide2: 'After recognition the workbench opens automatically; existing results can be reopened with Continue review.',
@@ -1207,11 +1225,22 @@ window.__ModuleLoader__.load({
 
 
     function MainPage(props) {
-      const { t, pickDirectory, createWorkspace, createSession, runCommand } = props
+      const { t, pickDirectory, createWorkspace, createSession, runCommand, useSessions } = props
       const tx = typeof t === 'function' ? t : key => key
+      const activeSessionId = typeof useSessions === 'function'
+        ? useSessions(state => {
+          const entries = Object.values(state?.byId ?? {})
+          const active = entries.find(session => (session?.retainedBy?.mainView ?? 0) > 0)
+          return (active ?? entries[0])?.id
+        })
+        : undefined
       const [dirText, setDirText] = React.useState(() => loadJson(LAST_DIR_KEY)?.path ?? '')
       const [busy, setBusy] = React.useState(false)
       const [cancelling, setCancelling] = React.useState(false)
+      const [glmKey, setGlmKey] = React.useState('')
+      const [glmKeyStatus, setGlmKeyStatus] = React.useState('unknown')
+      const [glmKeyBusy, setGlmKeyBusy] = React.useState(false)
+      const [glmKeyError, setGlmKeyError] = React.useState('')
       const [error, setError] = React.useState('')
       const [progress, setProgress] = React.useState(null)
       const [result, setResult] = React.useState(null)
@@ -1226,8 +1255,55 @@ window.__ModuleLoader__.load({
       const mounted = React.useRef(true)
       const baseId = React.useId()
       const dirInputId = `${baseId}-directory`
+      const keyInputId = `${baseId}-glm-key`
 
       React.useEffect(() => () => { mounted.current = false }, [])
+      React.useEffect(() => {
+        if (!activeSessionId) {
+          setGlmKeyStatus('unknown')
+          return undefined
+        }
+        let cancelled = false
+        setGlmKeyStatus('checking')
+        setGlmKeyError('')
+        void (async () => {
+          try {
+            const text = await runTextFromRemote(
+              await runCommand(activeSessionId, '/sample_code_ocr_glm_status'),
+              tx('keyFailed'),
+            )
+            if (cancelled || !mounted.current) return
+            setGlmKeyStatus(/GLM_OCR=ready/.test(text) ? 'ready' : 'missing')
+          } catch (caught) {
+            if (!cancelled && mounted.current) {
+              setGlmKeyStatus('unknown')
+              setGlmKeyError(caught?.message || '')
+            }
+          }
+        })()
+        return () => { cancelled = true }
+      }, [activeSessionId])
+
+      async function saveGlmKey() {
+        const apiKey = glmKey.trim()
+        if (!apiKey) { setGlmKeyError(tx('keyRequired')); return }
+        if (!activeSessionId) { setGlmKeyError(tx('keyNoSession')); return }
+        setGlmKeyBusy(true)
+        setGlmKeyError('')
+        try {
+          const text = await runTextFromRemote(
+            await runCommand(activeSessionId, `/sample_code_ocr_glm_set ${apiKey}`),
+            tx('keyFailed'),
+          )
+          if (!/GLM_OCR=ready/.test(text)) throw new Error(tx('keyFailed'))
+          setGlmKey('')
+          setGlmKeyStatus('ready')
+        } catch (caught) {
+          setGlmKeyError(caught?.message || tx('keyFailed'))
+        } finally {
+          setGlmKeyBusy(false)
+        }
+      }
       React.useEffect(() => {
         if (lastRun?.status !== 'running' || !lastRun.base || !lastRun.token || !lastRun.runId) return undefined
         let cancelled = false
@@ -1433,6 +1509,7 @@ window.__ModuleLoader__.load({
       async function handleRun(event) {
         event.preventDefault()
         if (busy) return
+        if (glmKeyStatus !== 'ready') { setError(tx('keyRequired')); return }
         const directory = dirText.trim()
         if (!directory) { setError(tx('dirRequired')); return }
         await executeRecognition({ directory })
@@ -1528,7 +1605,27 @@ window.__ModuleLoader__.load({
               h('li', null, tx('guide2')),
               h('li', null, tx('guide3')))),
           h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
-            h('p', { className: 'sc-ocr-note' }, tx('keyHint'))),
+            h('label', { className: 'sc-ocr-label', htmlFor: keyInputId }, tx('keyLabel')),
+            h('div', { className: 'sc-ocr-dirRow' },
+              h('input', {
+                id: keyInputId,
+                className: 'sc-ocr-control',
+                type: 'password',
+                value: glmKey,
+                placeholder: glmKeyStatus === 'ready' ? tx('keyReadyPlaceholder') : tx('keyPlaceholder'),
+                disabled: busy || glmKeyBusy,
+                autoComplete: 'off',
+                spellCheck: false,
+                onChange: event => setGlmKey(event.target.value),
+              }),
+              h('button', {
+                type: 'button',
+                className: 'sc-ocr-button',
+                disabled: busy || glmKeyBusy || !glmKey.trim() || !activeSessionId,
+                onClick: () => { void saveGlmKey() },
+              }, glmKeyBusy ? tx('keySaving') : tx('keySave'))),
+            h('p', { className: 'sc-ocr-note' }, glmKeyStatus === 'ready' ? tx('keyReady') : tx('keyHint')),
+            glmKeyError ? h('div', { className: 'sc-ocr-error', role: 'alert' }, glmKeyError) : null),
           h('section', { className: 'sc-ocr-card' },
             h('form', { className: 'sc-ocr-actions', style: { flexDirection: 'column', alignItems: 'stretch' }, onSubmit: handleRun },
               h('label', { className: 'sc-ocr-label', htmlFor: dirInputId }, tx('directoryLabel')),
@@ -1553,7 +1650,7 @@ window.__ModuleLoader__.load({
                 h('button', {
                   type: 'submit',
                   className: 'sc-ocr-button primary',
-                  disabled: busy,
+                  disabled: busy || glmKeyStatus !== 'ready',
                 },
                 busy ? h('span', { className: 'sc-ocr-spinner', 'aria-hidden': true }) : null,
                 busy ? tx('busy') : tx('start')))),

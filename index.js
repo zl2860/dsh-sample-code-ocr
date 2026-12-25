@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import z from '@deepseek-ai/schemastery'
 
-import { configureGlmOcr } from './lib/glm-ocr.mjs'
+import { configureGlmOcr, resolveGlmOcrConfig } from './lib/glm-ocr.mjs'
 import { processArchives } from './lib/pipeline.mjs'
 import { startWorkbenchServer } from './lib/workbench-server.mjs'
 
@@ -512,6 +512,35 @@ export function apply(ctx, config) {
   })
 
 
+
+  ctx.effect(() => ctx.commands.register({
+    name: 'sample_code_ocr_glm_status',
+    description: '检查 GLM-OCR API Key 是否已配置',
+    recordInput: false,
+    handler() {
+      const configured = resolveGlmOcrConfig() !== null
+      return { kind: 'success', text: configured ? 'GLM_OCR=ready' : 'GLM_OCR=missing' }
+    },
+  }), 'sample-code-ocr: GLM-OCR status command')
+
+  ctx.effect(() => ctx.commands.register({
+    name: 'sample_code_ocr_glm_set',
+    description: '保存 GLM-OCR API Key 到 DSH 插件配置',
+    recordInput: false,
+    async handler(invocation) {
+      const apiKey = invocation.rawInput.trim()
+      if (apiKey === '') return { kind: 'error', text: '缺少 GLM-OCR API Key' }
+      const entry = ctx.fiber.entry
+      const editor = ctx.get('configEditor')
+      if (!entry || !editor) return { kind: 'error', text: '当前 DSH profile 不支持保存插件配置' }
+      try {
+        await editor.edit(entry, current => ({ ...current, apiKey }))
+      } catch (error) {
+        return { kind: 'error', text: `GLM-OCR API Key 保存失败：${error.message}` }
+      }
+      return { kind: 'success', text: 'GLM_OCR=ready' }
+    },
+  }), 'sample-code-ocr: GLM-OCR key command')
 
   ctx.effect(() => ctx.commands.register({
     name: TOOL_NAME,

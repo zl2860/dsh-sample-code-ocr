@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -35,7 +35,7 @@ git clone https://github.com/zl2860/dsh-sample-code-ocr.git
 dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 ```
 
-装好后刷新 DSH，侧栏会出现“样本编码识别”。首次使用前必须先打开这个插件的配置，填写 GLM-OCR API Key；没有 Key 时识别会直接报错。
+装好后刷新 DSH，侧栏会出现“样本编码识别”。主面板顶部可以直接填写 GLM-OCR API Key；也可以打开这个插件在 DSH 插件页的配置填写。没有 Key 时“识别新增”按钮不可用。
 
 这里说的“不需要构建”，是指仓库里的 `index.js` 和 `client.js` 就是 DSH 实际加载的文件，没有 TypeScript 编译、打包器或生成步骤。安装时插件管理器会把整个包放进 profile，你不需要另外运行 `pnpm install`、`pnpm build` 或 `npm run build`。JPEG 解码器已经放在 `lib/vendor` 里。
 
@@ -55,9 +55,9 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 1. 打开 https://bigmodel.cn/ 注册并登录，按页面提示完成实名认证
 2. 在 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 创建 API Key
-3. 打开 DSH 的插件页，找到“样本编码识别”，打开它的配置
-4. 在 API Key 一栏粘贴智谱 Key，保存
-5. 回到插件，识别时 CSV 的“识别引擎”会显示 `zhipu/glm-ocr`
+3. 打开“样本编码识别”，在主面板顶部的 GLM-OCR API Key 输入框粘贴 Key，点“保存 Key”；也可以到 DSH 插件页的“样本编码识别”配置里填写
+4. 保存后“识别新增”按钮才会可用
+5. 识别时 CSV 的“识别引擎”会显示 `zhipu/glm-ocr`
 
 DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定为 `glm-ocr`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。
 
@@ -183,7 +183,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-1.0.4. Requires DSH 0.2.2-rc.3 or newer.
+1.1.0. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 
