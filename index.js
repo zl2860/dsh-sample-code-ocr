@@ -6,7 +6,7 @@ import { processArchives } from './lib/pipeline.mjs'
 import { startWorkbenchServer } from './lib/workbench-server.mjs'
 
 export const name = 'sample-code-ocr'
-export const inject = ['tools', 'commands', 'workingDirectory', 'llm', 'attachments', 'agentDefaultModel']
+export const inject = ['tools', 'commands', 'workingDirectory']
 
 const TOOL_NAME = 'sample_code_ocr'
 const ALLOWED_ARGS = new Set([
@@ -327,7 +327,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: TOOL_NAME,
     description: '识别 Categorizer 导出的照片 ZIP 中的样本管标签编码，并按盒子坐标整理成 CSV。'
-      + '默认使用当前 DSH 会话选中的视觉模型读取标签；配置智谱 GLM-OCR 后优先使用 GLM-OCR。无需在本机安装 OCR 引擎；默认模式不需要 API Key。'
+      + '固定使用智谱 GLM-OCR 读取标签，不再使用 DSH 当前模型。需要先配置智谱 API Key；没有 Key 时识别会直接报错。无需在本机安装 OCR 引擎。'
       + '自动裁切标签并尝试 0/90/180/270 度旋转，保留模型给出的多个候选值；数字、LQ 等字母开头均可。'
       + '默认处理当前工作目录下所有 ZIP；可用 boxes 限定盒子（例如 ["测试 1223"]）。'
       + '输出包含盒子坐标、识别编号、候选值、识别状态、原记录核对、识别方向和模型信息。'
@@ -438,7 +438,7 @@ export function apply(ctx) {
         lines.push(`记录核对：一致 ${value.recordChecks.consistent}，不一致 ${value.recordChecks.inconsistent}，原记录为空 ${value.recordChecks.empty}，未识别 ${value.recordChecks.unrecognized}`)
         if (value.model) lines.push(`识别模型：${value.model}`)
         if (value.usage) lines.push(`模型用量：${usageText(value.usage)}`)
-        lines.push('识别编号与候选值由当前 DSH 视觉模型给出；请重点复核“需复核”行。')
+        lines.push('识别编号与候选值由智谱 GLM-OCR 给出；请重点复核“需复核”行。')
         if (value.availableBoxes.length > 0) lines.push(`包内盒子：${value.availableBoxes.join('、')}`)
         if (value.preview.length > 0) {
           const previewRows = value.preview.slice(0, 8)
