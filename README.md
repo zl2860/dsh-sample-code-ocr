@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-0.7.6-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-0.7.7-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -41,7 +41,7 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 ## 第一次使用
 
-1. 把新增的 Categorizer ZIP 放进一个目录。在左侧栏打开“样本编码识别”，点“选择目录”，选中这个目录。
+1. 把新增的 Categorizer ZIP 放进一个目录。在左侧栏打开“样本编码识别”，点“选择目录”选中这个目录。Windows 的选择文件夹窗口只显示文件夹，看不到 ZIP 是正常的；也可以把 ZIP 的完整路径直接粘贴到“压缩包目录或 ZIP 文件”输入框，再点“识别新增”。
 2. 点“识别新增”。插件会扫描目录里的 ZIP，只处理样本库里还没有的图片，过程中会显示进度。识别完成后会自动进入复核工作台。
 3. 在工作台里按盒复核。选一个盒子，修改编码或点“确认”。完成任意一盒后，点“选择文件夹并导出”，在弹出的选择器里指定导出文件夹。全部复核完以后，可以切到“全部盒子”一次导出全部。
 
@@ -116,7 +116,7 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 - A high-confidence reading can still be wrong. Confidence is the model's own judgement, not proof
 - Only JPEG labels are cropped and rotated. PNG, WebP, and GIF images are sent whole. HEIC, TIFF, and BMP are skipped and listed in warnings
 - Duplicate codes in a box, or a code that differs from the original record, mark the row for review
-- Developed and tested on macOS. Windows uses the same Node.js and web code, but there is no Windows test
+- Developed and tested on macOS. Windows uses the same Node.js and web code, but there is no full Windows test. Its folder picker lists folders only, so paste the full ZIP path if the archive is not visible
 - The workbench follows the DSH light or dark theme. The images in this README are layout illustrations
 
 ## FAQ
@@ -129,6 +129,8 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
   - A: Check the selected box. It still has unreviewed rows, or "All boxes" is selected and some box is unfinished. Switch to a completed box or finish every row
 - Q: I chose a folder, but no export file appeared
   - A: Check whether the folder picker was cancelled. Cancelling writes nothing. Also make sure the chosen folder exists and is writable
+- Q: On Windows, the folder picker does not show the ZIP
+  - A: The picker selects folders only. Choose the folder that contains the ZIP, or paste the ZIP full path into the field and click Recognize new. Do not enter the ZIP as a compressed folder
 - Q: Why was a sample not recognized again
   - A: The library already contains that sample ID. New ZIPs only add images that are not in the library. To run a sample again, remove its row from the library first
 - Q: Where are results from older plugin versions
@@ -164,7 +166,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-0.7.6. Requires DSH 0.2.2-rc.3 or newer.
+0.7.7. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 

@@ -10,17 +10,38 @@ window.__ModuleLoader__.load({
     const LAST_RUN_KEY = 'dsh.sample-code-ocr.last-run.v2'
     const LIBRARY_ID = 'library'
 
+    function cleanInputPath(value) {
+      let target = String(value || '').trim()
+      if (target.length >= 2 && ((target.startsWith('"') && target.endsWith('"')) || (target.startsWith("'") && target.endsWith("'")))) {
+        target = target.slice(1, -1).trim()
+      }
+      return target
+    }
+
+    function isZipPath(value) {
+      return /\.zip$/i.test(cleanInputPath(value))
+    }
+
+    function parentDirectory(value) {
+      const target = cleanInputPath(value)
+      const index = Math.max(target.lastIndexOf('/'), target.lastIndexOf('\\'))
+      if (index < 0) return '.'
+      if (index === 0) return target.slice(0, 1)
+      if (index === 2 && /^[A-Za-z]:/.test(target)) return target.slice(0, 3)
+      return target.slice(0, index)
+    }
+
     const zh = {
       panel: '样本编码识别',
       title: '样本编码识别',
-      directoryLabel: '压缩包目录',
-      directoryPlaceholder: '选择存放 ZIP 的目录',
+      directoryLabel: '压缩包目录或 ZIP 文件',
+      directoryPlaceholder: '选择 ZIP 所在目录，或直接粘贴 ZIP 文件路径',
       chooseDirectory: '选择目录',
       start: '识别新增',
       busy: '识别中…',
       cancel: '取消',
       cancelling: '取消中…',
-      dirRequired: '请先选择目录。',
+      dirRequired: '请先选择目录或 ZIP 文件。',
       scan: '扫描 ZIP…',
       prep: '准备中…',
       recognizing: '识别中…',
@@ -32,7 +53,7 @@ window.__ModuleLoader__.load({
       workbench: '打开工作台',
       lastWorkbench: '继续核对',
       privacyShort: '识别时会把图片发给 DSH 里的视觉模型，结果会保存下来，之后可以慢慢核对。',
-      guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录后点“识别新增”。',
+      guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录或粘贴 ZIP 文件路径，再点“识别新增”。',
       guide2: '识别完成后自动进入工作台管理；已有识别结果时，随时点“继续核对”。',
       guide3: '按盒复核。完成任意一盒就能选个文件夹导出这一盒，全部复核完可以导出全部。',
       resumeRun: '继续上次识别',
@@ -88,14 +109,14 @@ window.__ModuleLoader__.load({
     const en = {
       panel: 'Sample Code OCR',
       title: 'Sample Code OCR',
-      directoryLabel: 'ZIP directory',
-      directoryPlaceholder: 'Choose a folder containing ZIPs',
+      directoryLabel: 'ZIP folder or file',
+      directoryPlaceholder: 'Choose the ZIP folder, or paste a ZIP file path',
       chooseDirectory: 'Choose folder',
       start: 'Recognize new',
       busy: 'Recognizing…',
       cancel: 'Cancel',
       cancelling: 'Cancelling…',
-      dirRequired: 'Choose a directory first.',
+      dirRequired: 'Choose a folder or ZIP file first.',
       scan: 'Scanning ZIPs…',
       prep: 'Preparing…',
       recognizing: 'Recognizing…',
@@ -1194,7 +1215,9 @@ window.__ModuleLoader__.load({
         setSessionId('')
         let runState
         try {
-          const workspace = await createWorkspace(directory)
+          const selectedDirectory = cleanInputPath(directory)
+          const zipInput = isZipPath(selectedDirectory)
+          const workspace = await createWorkspace(zipInput ? parentDirectory(selectedDirectory) : selectedDirectory)
           const session = await createSession(workspace.workspaceId)
           if (!session) throw new Error(tx('startFailed'))
           if (mounted.current) setSessionId(session)
@@ -1206,7 +1229,7 @@ window.__ModuleLoader__.load({
           const nextRunId = resumeRun?.runId || newRunId()
           const options = resumeRun?.options
             ? { ...resumeRun.options, runId: nextRunId }
-            : { archives: [workspace.path], details: true, runId: nextRunId, library: true }
+            : { archives: [zipInput ? selectedDirectory : workspace.path], details: true, runId: nextRunId, library: true }
           runState = {
             runId: nextRunId,
             dir: workspace.path,
