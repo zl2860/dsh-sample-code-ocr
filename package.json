@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-sample-code-ocr",
-  "version": "0.7.8",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
-  "description": "Persistent in-DSH sample library with incremental vision OCR, box-aware review, per-box CSV export, and resumable imports.",
+  "description": "Persistent in-DSH sample library with incremental vision OCR, optional Zhipu GLM-OCR, box-aware review, per-box CSV export, and resumable imports.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
