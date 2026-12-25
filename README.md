@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -183,7 +183,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-1.0.3. Requires DSH 0.2.2-rc.3 or newer.
+1.0.4. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 

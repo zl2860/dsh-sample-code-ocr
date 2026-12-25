@@ -329,7 +329,7 @@ export const Config = z.object({
 export function apply(ctx, config) {
   configureGlmOcr(config)
   ctx.inject(['settings'], (child) => {
-    child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
+    child.effect(() => child.settings.configure({ auto: true }, ctx.fiber))
   })
   const workbenchReady = getWorkbenchServer()
   workbenchReady.catch(error => console.warn('[sample-code-ocr] workbench server unavailable:', error?.message ?? error))
