@@ -35,7 +35,7 @@ git clone https://github.com/zl2860/dsh-sample-code-ocr.git
 dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 ```
 
-装好后刷新 DSH，左侧栏会出现“样本编码识别”。如果没出现，先看插件页里的错误提示。识别前必须先配置 GLM-OCR API Key，否则会提示缺 Key。
+装好后刷新 DSH。首次使用前必须先在插件配置里填写 GLM-OCR API Key；没有 Key 时 DSH 会把这个插件标记为配置缺失，侧栏不会出现。填好保存后再刷新。
 
 这里说的“不需要构建”，是指仓库里的 `index.js` 和 `client.js` 就是 DSH 实际加载的文件，没有 TypeScript 编译、打包器或生成步骤。安装时插件管理器会把整个包放进 profile，你不需要另外运行 `pnpm install`、`pnpm build` 或 `npm run build`。JPEG 解码器已经放在 `lib/vendor` 里。
 
