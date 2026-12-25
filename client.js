@@ -1273,7 +1273,15 @@ window.__ModuleLoader__.load({
               tx('keyFailed'),
             )
             if (cancelled || !mounted.current) return
-            setGlmKeyStatus(/GLM_OCR=ready/.test(text) ? 'ready' : 'missing')
+            if (/GLM_OCR=ready/.test(text)) {
+              setGlmKeyStatus('ready')
+              setGlmKeyError('')
+            } else if (/GLM_OCR=invalid/.test(text)) {
+              setGlmKeyStatus('invalid')
+              setGlmKeyError(text.replace(/^[\s\S]*?GLM_OCR=invalid\s*/, '').trim() || tx('keyFailed'))
+            } else {
+              setGlmKeyStatus('missing')
+            }
           } catch (caught) {
             if (!cancelled && mounted.current) {
               setGlmKeyStatus('unknown')

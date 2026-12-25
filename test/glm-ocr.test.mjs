@@ -40,14 +40,14 @@ test('GLM-OCR calls layout parsing and turns its Markdown into the answer contra
   t.after(() => new Promise(resolve => server.close(resolve)))
   const { port } = server.address()
   const result = await callGlmOcr(
-    { apiKey: 'test-key', baseUrl: `http://127.0.0.1:${port}`, model: 'glm-ocr' },
+    { apiKey: 'test-key-1234567890', baseUrl: `http://127.0.0.1:${port}`, model: 'glm-ocr' },
     [{ data: Buffer.from('image-bytes'), mediaType: 'image/jpeg', name: 'label.jpg' }],
     '识别标签并只返回 JSON',
     { maxTokens: 321 },
   )
   assert.equal(captured.method, 'POST')
   assert.equal(captured.url, '/layout_parsing')
-  assert.equal(captured.authorization, 'Bearer test-key')
+  assert.equal(captured.authorization, 'Bearer test-key-1234567890')
   assert.equal(captured.body.model, 'glm-ocr')
   assert.equal(captured.body.file, `data:image/jpeg;base64,${Buffer.from('image-bytes').toString('base64')}`)
   assert.equal(captured.body.messages, undefined)
@@ -69,17 +69,25 @@ test('GLM-OCR reports API errors without exposing the key', async (t) => {
   t.after(() => new Promise(resolve => server.close(resolve)))
   const { port } = server.address()
   await assert.rejects(
-    () => callGlmOcr({ apiKey: 'secret-key', baseUrl: `http://127.0.0.1:${port}`, model: 'glm-ocr' }, [{ data: Buffer.from('x'), mediaType: 'image/png' }], 'prompt'),
+    () => callGlmOcr({ apiKey: 'secret-key-1234567890', baseUrl: `http://127.0.0.1:${port}`, model: 'glm-ocr' }, [{ data: Buffer.from('x'), mediaType: 'image/png' }], 'prompt'),
     /GLM-OCR 调用失败（HTTP 401）：invalid api key/,
   )
 })
 
+test('a pasted API key with Chinese text is rejected before fetch', async () => {
+  const apiKey = `${'a'.repeat(51)}让强制输入这个模型的`
+  await assert.rejects(
+    () => callGlmOcr({ apiKey, baseUrl: 'http://127.0.0.1:1', model: 'glm-ocr' }, [{ data: Buffer.from('x'), mediaType: 'image/jpeg' }], 'prompt'),
+    /只能包含英文字符/,
+  )
+})
+
 test('resolveVisionTarget uses the DSH plugin API key', async () => {
-  configureGlmOcr({ apiKey: 'dsh-key' })
+  configureGlmOcr({ apiKey: 'dsh-key-1234567890' })
   const target = await resolveVisionTarget()
   assert.equal(target.provider, 'zhipu')
   assert.equal(target.model, 'glm-ocr')
-  assert.equal(target.glmOcr.apiKey, 'dsh-key')
+  assert.equal(target.glmOcr.apiKey, 'dsh-key-1234567890')
 })
 
 test('resolveVisionTarget refuses to fall back without a DSH API key', async () => {

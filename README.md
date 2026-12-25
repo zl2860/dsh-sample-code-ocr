@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -65,13 +65,14 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定�
 
 ## 识别失败排查
 
-识别失败时界面会显示完整报错。先看状态码：
+识别失败时界面会显示完整报错。先看状态码和 API Key 字符：
 
 - HTTP 401 或 403：API Key 无效、项目没有权限，或 Key 复制不完整
 - HTTP 400：请求参数或模型接口被拒绝，检查 Key 是否对应智谱中国站
 - HTTP 404：接口地址不对，默认应为 `https://open.bigmodel.cn/api/paas/v4`
 - 没有返回文字：标签太小、旋转后太模糊，或图片格式不受支持
 - 网络错误：本机不能访问智谱接口
+- API Key 含中文、全角字符、空格或换行：Key 只能是英文、数字和常见英文符号，请重新从智谱控制台的 API Key 页面复制，不要带上聊天内容或说明文字
 
 插件现在每条标签会请求 `/layout_parsing`，模型固定为 `glm-ocr`。接口返回的 Markdown 会转成插件需要的编号、候选值和方向；原始 Markdown 保留在明细 CSV 的“模型原始回答”列。两遍核对会复用同一张图的缓存，避免重复计费。
 
@@ -195,7 +196,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-1.2.0. Requires DSH 0.2.2-rc.3 or newer.
+1.2.1. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 
