@@ -2,10 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 
+import jpeg from '../lib/vendor/jpeg-js/index.js'
+
 import { callGlmOcr, configureGlmOcr, resolveGlmOcrConfig } from '../lib/glm-ocr.mjs'
 import { resolveVisionTarget } from '../lib/model.mjs'
 
-test('DSH plugin config keeps the selected model and defaults to GLM-4.6V-Flash', () => {
+test('DSH plugin config keeps the selected model and defaults to the hybrid flow', () => {
   configureGlmOcr({ apiKey: 'dsh-key', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-ocr' })
   assert.deepEqual(resolveGlmOcrConfig(), {
     apiKey: 'dsh-key',
@@ -13,7 +15,7 @@ test('DSH plugin config keeps the selected model and defaults to GLM-4.6V-Flash'
     model: 'glm-ocr',
   })
   configureGlmOcr({ apiKey: 'dsh-key', baseUrl: 'https://open.bigmodel.cn/api/paas/v4' })
-  assert.equal(resolveGlmOcrConfig().model, 'glm-4.6v-flash')
+  assert.equal(resolveGlmOcrConfig().model, 'hybrid')
   configureGlmOcr({ apiKey: '  trimmed-key  ', baseUrl: 'https://example.test/api/' })
   assert.equal(resolveGlmOcrConfig().apiKey, 'trimmed-key')
   assert.equal(resolveGlmOcrConfig().baseUrl, 'https://example.test/api')
@@ -92,6 +94,85 @@ test('GLM-4.6V chat mode sends the targeted prompt and disables thinking', async
   assert.equal(result.usage.inputTokens, 100)
 })
 
+test('hybrid mode locates the label with 4.6V then reads the crop with GLM-OCR', async (t) => {
+  const requests = []
+  const server = http.createServer(async (req, res) => {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    const body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    requests.push({ url: req.url, body })
+    res.writeHead(200, { 'content-type': 'application/json' })
+    if (req.url === '/chat/completions') {
+      res.end(JSON.stringify({
+        choices: [{ message: { content: '```json\n{"rotation":0,"bbox":[100,100,500,300],"code":"01201004466","alternatives":[],"confidence":"high"}\n```' }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+      }))
+      return
+    }
+    res.end(JSON.stringify({ md_results: '01201004466', usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const { port } = server.address()
+  const images = [0, 90, 180, 270].map(rotation => {
+    const pixels = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 4).fill(100 + rotation / 10) }
+    return { rotation, data: jpeg.encode(pixels, 92).data, mediaType: 'image/jpeg' }
+  })
+  const result = await callGlmOcr(
+    { apiKey: 'test-key-1234567890', baseUrl: `http://127.0.0.1:${port}`, model: 'hybrid' },
+    images,
+    '只读管子手写编号',
+    { maxTokens: 500, retryDelayMs: 0 },
+  )
+  assert.equal(requests.length, 6)
+  assert.equal(requests[0].url, '/chat/completions')
+  assert.equal(requests[0].body.model, 'glm-4.6v-flash')
+  assert.deepEqual(requests[0].body.thinking, { type: 'disabled' })
+  for (const index of [1, 2, 3, 4, 5]) {
+    assert.equal(requests[index].url, '/layout_parsing')
+    assert.equal(requests[index].body.model, 'glm-ocr')
+    assert.match(requests[index].body.file, /^data:image\/jpeg;base64,/)
+  }
+  const answer = JSON.parse(result.text)
+  assert.equal(answer.code, '01201004466')
+  assert.equal(answer.rotation, 0)
+  assert.equal(answer.confidence, 'high')
+  assert.equal(result.usage.totalTokens, 195)
+})
+
+test('hybrid mode falls back to four-view GLM-OCR when the free flash is rate-limited', async (t) => {
+  const urls = []
+  const server = http.createServer(async (req, res) => {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    urls.push(req.url)
+    res.writeHead(req.url === '/chat/completions' ? 429 : 200, { 'content-type': 'application/json' })
+    if (req.url === '/chat/completions') {
+      res.end(JSON.stringify({ error: { message: '该模型当前访问量过大，请您稍后再试' } }))
+      return
+    }
+    res.end(JSON.stringify({ md_results: 'LQ1989126', usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const { port } = server.address()
+  const images = [0, 90, 180, 270].map(rotation => {
+    const pixels = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 4).fill(210 + rotation / 10) }
+    return { rotation, data: jpeg.encode(pixels, 92).data, mediaType: 'image/jpeg' }
+  })
+  const result = await callGlmOcr(
+    { apiKey: 'test-key-1234567890', baseUrl: `http://127.0.0.1:${port}`, model: 'hybrid' },
+    images,
+    '只读管子手写编号',
+    { retryDelayMs: 0 },
+  )
+  assert.deepEqual(urls, [
+    '/chat/completions', '/chat/completions', '/chat/completions',
+    '/layout_parsing', '/layout_parsing', '/layout_parsing', '/layout_parsing',
+  ])
+  assert.equal(JSON.parse(result.text).code, 'LQ1989126')
+})
+
 test('GLM-OCR reports API errors without exposing the key', async (t) => {
   const server = http.createServer((req, res) => {
     res.writeHead(401, { 'content-type': 'application/json' })
@@ -118,7 +199,7 @@ test('resolveVisionTarget uses the DSH plugin API key', async () => {
   configureGlmOcr({ apiKey: 'dsh-key-1234567890' })
   const target = await resolveVisionTarget()
   assert.equal(target.provider, 'zhipu')
-  assert.equal(target.model, 'glm-4.6v-flash')
+  assert.equal(target.model, 'hybrid')
   assert.equal(target.glmOcr.apiKey, 'dsh-key-1234567890')
 })
 

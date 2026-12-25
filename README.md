@@ -2,11 +2,11 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.3.1-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.4.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
-默认用智谱 GLM-4.6V-Flash 读 Categorizer 照片压缩包里的样本管标签。识别出来的盒子、格位、编号和候选值会整理成 CSV，同时留在本地样本库里。
+默认先用智谱 GLM-4.6V-Flash 定位标签，再用 GLM-OCR 读 Categorizer 照片压缩包里的样本管标签。识别出来的盒子、格位、编号和候选值会整理成 CSV，同时留在本地样本库里。
 
 样本库的作用很直接：识别过一次的样本，下一次导入时不会再送给模型。复核可以分几次做完，导出也可以按盒进行。
 
@@ -14,7 +14,7 @@
 
 ## 安装
 
-需要 DSH 0.2.2-rc.3 或更新的版本。仓库里放的就是 DSH 运行时直接加载的文件，不需要本机 OCR 引擎或 Python。插件默认使用智谱 GLM-4.6V-Flash，必须先在下面配置智谱 API Key；没有 Key 时识别会直接报错，不会改用 DSH 当前模型。
+需要 DSH 0.2.2-rc.3 或更新的版本。仓库里放的就是 DSH 运行时直接加载的文件，不需要本机 OCR 引擎或 Python。插件默认使用混合流程：GLM-4.6V-Flash 定位手写标签和方向，GLM-OCR 读取标签裁剪图。必须先在下面配置智谱 API Key；没有 Key 时识别会直接报错，不会改用 DSH 当前模型。
 
 在 DSH Desktop 的插件页打开“添加插件”，选择安装第三方插件，填入仓库地址：
 
@@ -35,7 +35,7 @@ git clone https://github.com/zl2860/dsh-sample-code-ocr.git
 dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 ```
 
-装好后刷新 DSH，侧栏会出现“样本编码识别”。主面板顶部可以直接填写 GLM-OCR API Key；也可以打开这个插件在 DSH 插件页的配置填写。没有 Key 时“识别新增”按钮不可用。
+装好后刷新 DSH，侧栏会出现“样本编码识别”。主面板顶部可以直接填写智谱 API Key；也可以打开这个插件在 DSH 插件页的配置填写。没有 Key 时“识别新增”按钮不可用。
 
 这里说的“不需要构建”，是指仓库里的 `index.js` 和 `client.js` 就是 DSH 实际加载的文件，没有 TypeScript 编译、打包器或生成步骤。安装时插件管理器会把整个包放进 profile，你不需要另外运行 `pnpm install`、`pnpm build` 或 `npm run build`。JPEG 解码器已经放在 `lib/vendor` 里。
 
@@ -49,19 +49,19 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 识别被取消、页面关闭或 DSH 重启时，点“继续上次识别”。插件会从上次完成的图片继续，不会重跑已经完成的图片。
 
-## 配置 GLM-OCR
+## 配置智谱
 
-插件固定调用智谱 GLM-OCR 的官方 `/layout_parsing` 文档解析接口，不再走 DSH 的模型路由。这个配置只影响本插件，DSH 其他会话的模型不会改变。没有配置 Key 时，识别会在开始前停下。
+插件默认使用混合流程：先用 `glm-4.6v-flash` 定位手写标签，再用 `glm-ocr` 读取。这个配置只影响本插件，DSH 其他会话的模型不会改变。没有配置 Key 时，识别会在开始前停下。
 
 1. 打开 https://bigmodel.cn/ 注册并登录，按页面提示完成实名认证
 2. 在 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 创建 API Key
-3. 打开“样本编码识别”，在主面板顶部的 GLM-OCR API Key 输入框粘贴 Key，点“保存 Key”；也可以到 DSH 插件页的“样本编码识别”配置里填写
+3. 打开“样本编码识别”，在主面板顶部的智谱 API Key 输入框粘贴 Key，点“保存 Key”；也可以到 DSH 插件页的“样本编码识别”配置里填写
 4. 保存后“识别新增”按钮才会可用
-5. 识别时 CSV 的“识别引擎”默认显示 `zhipu/glm-4.6v-flash`
+5. 识别时 CSV 的“识别引擎”默认显示 `zhipu/hybrid`
 
-DSH 会把这个配置保存到当前 profile 的插件配置里。默认模型是 `glm-4.6v-flash`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。需要文档解析时，可以在插件配置里把 `model` 改成 `glm-ocr`。
+DSH 会把这个配置保存到当前 profile 的插件配置里。默认模式是 `hybrid`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。也可以在插件配置里把 `model` 改成 `glm-4.6v-flash` 或 `glm-ocr`。
 
-没有配置 Key 时插件会直接报错，不会回退到 DSH 模型。标签图片会发给智谱，Key 不会写进 CSV 或日志。GLM-OCR 目前的 API 价格是输入和输出各 0.2 元每百万 tokens，以智谱价格页为准。识别后仍然建议在复核工作台人工确认，模型读数不是证明。
+没有配置 Key 时插件会直接报错，不会回退到 DSH 模型。标签图片会发给智谱，Key 不会写进 CSV 或日志。`glm-4.6v-flash` 目前免费，`glm-ocr` 的 API 价格是输入和输出各 0.2 元每百万 tokens，以智谱价格页为准。识别后仍然建议在复核工作台人工确认，模型读数不是证明。
 
 ## 识别失败排查
 
@@ -73,12 +73,13 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。默认模型�
 - 没有返回文字：标签太小、旋转后太模糊，或图片格式不受支持
 - 网络错误：本机不能访问智谱接口
 - API Key 含中文、全角字符、空格或换行：Key 只能是英文、数字和常见英文符号，请重新从智谱控制台的 API Key 页面复制，不要带上聊天内容或说明文字
+- HTTP 429：余额不足、没有资源包，或免费 `glm-4.6v-flash` 触发限流。限流时插件会自动退回 GLM-OCR 四视图解析
 
-插件默认模型是 `glm-4.6v-flash`。它会把四张旋转图交给模型，并明确要求“只读手拿管子上的手写编号，不要读水瓶子、条码或背景文字”。
+插件默认的 `hybrid` 流程会先用 `glm-4.6v-flash` 看四张旋转图，返回手写标签的旋转方向和边界框；然后只把这个标签区域交给 `glm-ocr`，并同时读整张选中图和标签裁剪图，优先采用整张选中图的读数。这样既用上 GLM-OCR 的手写识别，又避免它去读旁边的水瓶和条码。
 
-`glm-ocr` 是专业文档解析模型，适合扫描件和 PDF。它的 `glm-ocr` 对话接口不被智谱开放，只能走 `/layout_parsing`，而这个接口不接受“只读管子”的提示词，会把手里的水瓶标签、条码一起读出来。所以样本管照片默认使用 `glm-4.6v-flash`。如果确实要解析文档，可以在插件配置里把 `model` 改成 `glm-ocr`。
+如果免费 `glm-4.6v-flash` 被限流或定位失败，插件会自动退回原来的 GLM-OCR 四视图解析，不会让整批直接失败。`glm-ocr` 单独使用时是专业文档解析模型，适合扫描件和 PDF；它不接受定向提示词，不适合在杂乱照片里自己找标签。
 
-注意：通用视觉模型比文档 OCR 更会读手写，但仍可能看错一位数字。识别结果仍要在复核工作台人工确认。
+注意：`glm-4.6v-flash` 比文档 OCR 更会按提示词找目标，但手写数字仍可能看错一位；GLM-OCR 在干净标签上更准，裁剪太紧也可能漏字。所以识别结果仍要在复核工作台人工确认。
 
 ## 复核工作台
 
@@ -133,7 +134,7 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。默认模型�
 
 ## 数据发送到哪里
 
-识别时会把裁切后的标签图片发给智谱 GLM-OCR。API Key 由 DSH 的插件配置提供，只用于调用智谱接口。插件不会把 Key 写进 CSV 或日志，也不会回退到 DSH 当前模型。
+识别时会把裁切后的标签图片发给智谱 GLM 视觉模型。API Key 由 DSH 的插件配置提供，只用于调用智谱接口。插件不会把 Key 写进 CSV 或日志，也不会回退到 DSH 当前模型。
 
 复核工作台使用的本地服务只监听 `127.0.0.1`，只在 DSH 运行期间存在。样本库、裁剪图、CSV 和检查点都留在本机，不会因为导出被上传到别处。
 
@@ -164,7 +165,7 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。默认模型�
 - Q: On Windows, the folder picker does not show the ZIP
   - A: The picker selects folders only. Choose the folder that contains the ZIP, or paste the ZIP full path into the field and click Recognize new. Do not enter the ZIP as a compressed folder
 - Q: How do I configure GLM-OCR
-  - A: Register at bigmodel.cn, create an API key, open this plugin's configuration in DSH, paste it into the API Key field, and save. The recognition engine column shows `zhipu/glm-4.6v-flash` by default
+  - A: Register at bigmodel.cn, create an API key, open this plugin's configuration in DSH, paste it into the API Key field, and save. The recognition engine column shows `zhipu/hybrid` by default
 - Q: Why was a sample not recognized again
   - A: The library already contains that sample ID. New ZIPs only add images that are not in the library. To run a sample again, remove its row from the library first
 - Q: Where are results from older plugin versions
