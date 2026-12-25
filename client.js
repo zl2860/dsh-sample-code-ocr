@@ -62,6 +62,7 @@ window.__ModuleLoader__.load({
       keyNoSession: '当前没有可用的 DSH 会话，请先打开一个对话再保存 Key。',
       keyFailed: '智谱 API Key 保存失败。',
       keyReady: '智谱 API Key 已配置，可以识别。',
+      dshNote: '当前使用 DSH 当前选择的多模态模型识别，不需要填写智谱 API Key。要使用 GLM 流程，请在 DSH 插件页把 provider 改成 zhipu。',
       privacyShort: '识别时会把图片发给智谱 GLM 视觉模型。结果会保存下来，之后可以慢慢核对。',
       guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录或粘贴 ZIP 文件路径，再点“识别新增”。',
       guide2: '识别完成后自动进入工作台管理；已有识别结果时，随时点“继续核对”。',
@@ -152,6 +153,7 @@ window.__ModuleLoader__.load({
       keyNoSession: 'No DSH session is available. Open a conversation before saving the key.',
       keyFailed: 'The Zhipu API key could not be saved.',
       keyReady: 'Zhipu API key is configured. Recognition is available.',
+      dshNote: 'Recognition uses the multimodal model currently selected in DSH. No Zhipu API key is needed. To use the GLM flow, set provider to zhipu in the DSH plugin configuration.',
       privacyShort: 'Recognition sends the images to a Zhipu GLM vision model. Results are saved for later review.',
       guide1: 'Import label files: put new ZIPs in a folder, choose it, and press Recognize new.',
       guide2: 'After recognition the workbench opens automatically; existing results can be reopened with Continue review.',
@@ -1273,7 +1275,10 @@ window.__ModuleLoader__.load({
               tx('keyFailed'),
             )
             if (cancelled || !mounted.current) return
-            if (/GLM_OCR=ready/.test(text)) {
+            if (/GLM_OCR=dsh/.test(text)) {
+              setGlmKeyStatus('dsh')
+              setGlmKeyError('')
+            } else if (/GLM_OCR=ready/.test(text)) {
               setGlmKeyStatus('ready')
               setGlmKeyError('')
             } else if (/GLM_OCR=invalid/.test(text)) {
@@ -1514,10 +1519,12 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const keyReady = glmKeyStatus === 'ready' || glmKeyStatus === 'dsh'
+
       async function handleRun(event) {
         event.preventDefault()
         if (busy) return
-        if (glmKeyStatus !== 'ready') { setError(tx('keyRequired')); return }
+        if (!keyReady) { setError(tx('keyRequired')); return }
         const directory = dirText.trim()
         if (!directory) { setError(tx('dirRequired')); return }
         await executeRecognition({ directory })
@@ -1612,7 +1619,10 @@ window.__ModuleLoader__.load({
               h('li', null, tx('guide1')),
               h('li', null, tx('guide2')),
               h('li', null, tx('guide3')))),
-          h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
+          glmKeyStatus === 'dsh'
+            ? h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
+              h('p', { className: 'sc-ocr-note' }, tx('dshNote')))
+            : h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
             h('label', { className: 'sc-ocr-label', htmlFor: keyInputId }, tx('keyLabel')),
             h('div', { className: 'sc-ocr-dirRow' },
               h('input', {
@@ -1658,7 +1668,7 @@ window.__ModuleLoader__.load({
                 h('button', {
                   type: 'submit',
                   className: 'sc-ocr-button primary',
-                  disabled: busy || glmKeyStatus !== 'ready',
+                  disabled: busy || !keyReady,
                 },
                 busy ? h('span', { className: 'sc-ocr-spinner', 'aria-hidden': true }) : null,
                 busy ? tx('busy') : tx('start')))),

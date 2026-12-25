@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import z from '@deepseek-ai/schemastery'
 
-import { configureGlmOcr, resolveGlmOcrConfig, validateGlmOcrKey } from './lib/glm-ocr.mjs'
+import { configureGlmOcr, resolveGlmOcrConfig, resolveRecognitionProvider, validateGlmOcrKey } from './lib/glm-ocr.mjs'
 import { processArchives } from './lib/pipeline.mjs'
 import { startWorkbenchServer } from './lib/workbench-server.mjs'
 
@@ -322,9 +322,10 @@ async function runBatch(ctx, agent, args, signal, hooks = {}) {
 }
 
 export const Config = z.object({
-  apiKey: z.string().description('智谱 API Key').default(''),
-  model: z.string().description('识别模式：hybrid（默认，先用 glm-4.6v-flash 定位标签，再用 glm-ocr 读取）；也可选 glm-4.6v-flash 或 glm-ocr').default('hybrid'),
-  baseUrl: z.string().description('智谱 API 地址，默认 https://open.bigmodel.cn/api/paas/v4').default('https://open.bigmodel.cn/api/paas/v4'),
+  provider: z.string().description('识别引擎：dsh（默认，用 DSH 当前多模态模型）或 zhipu（智谱 GLM）').default('dsh'),
+  apiKey: z.string().description('智谱 API Key，仅 zhipu 模式需要').default(''),
+  model: z.string().description('仅 zhipu 模式：hybrid（默认）、glm-4.6v-flash 或 glm-ocr 文档解析').default('hybrid'),
+  baseUrl: z.string().description('智谱 API 地址，仅 zhipu 模式使用').default('https://open.bigmodel.cn/api/paas/v4'),
 })
 
 export function apply(ctx, config) {
@@ -340,7 +341,7 @@ export function apply(ctx, config) {
   ctx.tools.register({
     name: TOOL_NAME,
     description: '识别 Categorizer 导出的照片 ZIP 中的样本管标签编码，并按盒子坐标整理成 CSV。'
-      + '默认使用混合流程：先用智谱 GLM-4.6V-Flash 定位手写标签和方向，再用 GLM-OCR 读取标签裁剪图。也可在插件配置里改用 glm-4.6v-flash 或 glm-ocr。必须填写智谱 API Key；没有 Key 时识别会直接报错。不使用 DSH 当前模型。'
+      + '默认使用 DSH 当前选择的多模态模型识别；如果当前模型不支持图片，会在开始前报错。也可以在插件配置里把 provider 改成 zhipu，使用智谱 GLM 混合流程（glm-4.6v-flash 定位标签，再交给 glm-ocr 读取）。'
       + '自动裁切标签并尝试 0/90/180/270 度旋转，保留模型给出的多个候选值；数字、LQ 等字母开头均可。'
       + '默认处理当前工作目录下所有 ZIP；可用 boxes 限定盒子（例如 ["测试 1223"]）。'
       + '输出包含盒子坐标、识别编号、候选值、识别状态、原记录核对、识别方向和模型信息。'
@@ -519,6 +520,7 @@ export function apply(ctx, config) {
     description: '检查 GLM-OCR API Key 是否已配置',
     recordInput: false,
     handler() {
+      if (resolveRecognitionProvider() === 'dsh') return { kind: 'success', text: 'GLM_OCR=dsh' }
       const config = resolveGlmOcrConfig()
       if (!config) return { kind: 'success', text: 'GLM_OCR=missing' }
       const problem = validateGlmOcrKey(config.apiKey)

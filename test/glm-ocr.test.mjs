@@ -195,15 +195,35 @@ test('a pasted API key with Chinese text is rejected before fetch', async () => 
   )
 })
 
-test('resolveVisionTarget uses the DSH plugin API key', async () => {
-  configureGlmOcr({ apiKey: 'dsh-key-1234567890' })
+test('resolveVisionTarget uses the DSH plugin API key in zhipu mode', async () => {
+  configureGlmOcr({ provider: 'zhipu', apiKey: 'dsh-key-1234567890' })
   const target = await resolveVisionTarget()
   assert.equal(target.provider, 'zhipu')
   assert.equal(target.model, 'hybrid')
   assert.equal(target.glmOcr.apiKey, 'dsh-key-1234567890')
 })
 
-test('resolveVisionTarget refuses to fall back without a DSH API key', async () => {
-  configureGlmOcr({})
+test('resolveVisionTarget refuses zhipu mode without an API key', async () => {
+  configureGlmOcr({ provider: 'zhipu' })
   await assert.rejects(() => resolveVisionTarget(), /GLM-OCR 还没有配置 API Key/)
+})
+
+test('default dsh mode uses the current session multimodal model', async () => {
+  configureGlmOcr({ provider: 'dsh' })
+  const ctx = {
+    llm: {
+      resolveModelInfo: async () => ({
+        inputModalities: ['text', 'image'],
+        reasoning: { efforts: [{ id: 'low' }] },
+      }),
+    },
+  }
+  const agent = { model: { current: () => ({ provider: 'deepseek', model: 'deepseek-vl' }) } }
+  const target = await resolveVisionTarget(ctx, agent)
+  assert.deepEqual(target, {
+    provider: 'deepseek',
+    model: 'deepseek-vl',
+    reasoningEffort: 'low',
+    inputModalities: ['text', 'image'],
+  })
 })
