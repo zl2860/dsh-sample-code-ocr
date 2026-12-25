@@ -2,11 +2,11 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.2.1-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.3.1-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
-用智谱 GLM-OCR 读 Categorizer 照片压缩包里的样本管标签。识别出来的盒子、格位、编号和候选值会整理成 CSV，同时留在本地样本库里。
+默认用智谱 GLM-4.6V-Flash 读 Categorizer 照片压缩包里的样本管标签。识别出来的盒子、格位、编号和候选值会整理成 CSV，同时留在本地样本库里。
 
 样本库的作用很直接：识别过一次的样本，下一次导入时不会再送给模型。复核可以分几次做完，导出也可以按盒进行。
 
@@ -14,7 +14,7 @@
 
 ## 安装
 
-需要 DSH 0.2.2-rc.3 或更新的版本。仓库里放的就是 DSH 运行时直接加载的文件，不需要本机 OCR 引擎或 Python。插件固定使用智谱 GLM-OCR，必须先在下面配置智谱 API Key；没有 Key 时识别会直接报错，不会改用 DSH 当前模型。
+需要 DSH 0.2.2-rc.3 或更新的版本。仓库里放的就是 DSH 运行时直接加载的文件，不需要本机 OCR 引擎或 Python。插件默认使用智谱 GLM-4.6V-Flash，必须先在下面配置智谱 API Key；没有 Key 时识别会直接报错，不会改用 DSH 当前模型。
 
 在 DSH Desktop 的插件页打开“添加插件”，选择安装第三方插件，填入仓库地址：
 
@@ -57,9 +57,9 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 2. 在 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 创建 API Key
 3. 打开“样本编码识别”，在主面板顶部的 GLM-OCR API Key 输入框粘贴 Key，点“保存 Key”；也可以到 DSH 插件页的“样本编码识别”配置里填写
 4. 保存后“识别新增”按钮才会可用
-5. 识别时 CSV 的“识别引擎”会显示 `zhipu/glm-ocr`
+5. 识别时 CSV 的“识别引擎”默认显示 `zhipu/glm-4.6v-flash`
 
-DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定为 `glm-ocr`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。
+DSH 会把这个配置保存到当前 profile 的插件配置里。默认模型是 `glm-4.6v-flash`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。需要文档解析时，可以在插件配置里把 `model` 改成 `glm-ocr`。
 
 没有配置 Key 时插件会直接报错，不会回退到 DSH 模型。标签图片会发给智谱，Key 不会写进 CSV 或日志。GLM-OCR 目前的 API 价格是输入和输出各 0.2 元每百万 tokens，以智谱价格页为准。识别后仍然建议在复核工作台人工确认，模型读数不是证明。
 
@@ -74,7 +74,11 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定�
 - 网络错误：本机不能访问智谱接口
 - API Key 含中文、全角字符、空格或换行：Key 只能是英文、数字和常见英文符号，请重新从智谱控制台的 API Key 页面复制，不要带上聊天内容或说明文字
 
-插件现在每条标签会请求 `/layout_parsing`，模型固定为 `glm-ocr`。接口返回的 Markdown 会转成插件需要的编号、候选值和方向；原始 Markdown 保留在明细 CSV 的“模型原始回答”列。两遍核对会复用同一张图的缓存，避免重复计费。
+插件默认模型是 `glm-4.6v-flash`。它会把四张旋转图交给模型，并明确要求“只读手拿管子上的手写编号，不要读水瓶子、条码或背景文字”。
+
+`glm-ocr` 是专业文档解析模型，适合扫描件和 PDF。它的 `glm-ocr` 对话接口不被智谱开放，只能走 `/layout_parsing`，而这个接口不接受“只读管子”的提示词，会把手里的水瓶标签、条码一起读出来。所以样本管照片默认使用 `glm-4.6v-flash`。如果确实要解析文档，可以在插件配置里把 `model` 改成 `glm-ocr`。
+
+注意：通用视觉模型比文档 OCR 更会读手写，但仍可能看错一位数字。识别结果仍要在复核工作台人工确认。
 
 ## 复核工作台
 
@@ -144,7 +148,7 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定�
 - Only JPEG labels are cropped and rotated. PNG, WebP, and GIF images are sent whole. HEIC, TIFF, and BMP are skipped and listed in warnings
 - Duplicate codes in a box, or a code that differs from the original record, mark the row for review
 - Developed and tested on macOS. Windows uses the same Node.js and web code, but there is no full Windows test. Its folder picker lists folders only, so paste the full ZIP path if the archive is not visible
-- GLM-OCR is required. Label images go to Zhipu, and the API key is stored locally in the profile; recognition stops instead of falling back to a DSH model
+- Zhipu GLM vision is required. Label images go to Zhipu, and the API key is stored locally in the profile; recognition stops instead of falling back to a DSH model
 - The workbench follows the DSH light or dark theme. The images in this README are layout illustrations
 
 ## FAQ
@@ -160,7 +164,7 @@ DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定�
 - Q: On Windows, the folder picker does not show the ZIP
   - A: The picker selects folders only. Choose the folder that contains the ZIP, or paste the ZIP full path into the field and click Recognize new. Do not enter the ZIP as a compressed folder
 - Q: How do I configure GLM-OCR
-  - A: Register at bigmodel.cn, create an API key, open this plugin's configuration in DSH, paste it into the API Key field, and save. The recognition engine column shows `zhipu/glm-ocr`
+  - A: Register at bigmodel.cn, create an API key, open this plugin's configuration in DSH, paste it into the API Key field, and save. The recognition engine column shows `zhipu/glm-4.6v-flash` by default
 - Q: Why was a sample not recognized again
   - A: The library already contains that sample ID. New ZIPs only add images that are not in the library. To run a sample again, remove its row from the library first
 - Q: Where are results from older plugin versions
@@ -196,7 +200,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-1.2.1. Requires DSH 0.2.2-rc.3 or newer.
+1.3.1. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 

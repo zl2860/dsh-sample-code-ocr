@@ -5,13 +5,15 @@ import http from 'node:http'
 import { callGlmOcr, configureGlmOcr, resolveGlmOcrConfig } from '../lib/glm-ocr.mjs'
 import { resolveVisionTarget } from '../lib/model.mjs'
 
-test('DSH plugin config sets the API key and always uses glm-ocr', () => {
-  configureGlmOcr({ apiKey: 'dsh-key', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'ignored-model' })
+test('DSH plugin config keeps the selected model and defaults to GLM-4.6V-Flash', () => {
+  configureGlmOcr({ apiKey: 'dsh-key', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-ocr' })
   assert.deepEqual(resolveGlmOcrConfig(), {
     apiKey: 'dsh-key',
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
     model: 'glm-ocr',
   })
+  configureGlmOcr({ apiKey: 'dsh-key', baseUrl: 'https://open.bigmodel.cn/api/paas/v4' })
+  assert.equal(resolveGlmOcrConfig().model, 'glm-4.6v-flash')
   configureGlmOcr({ apiKey: '  trimmed-key  ', baseUrl: 'https://example.test/api/' })
   assert.equal(resolveGlmOcrConfig().apiKey, 'trimmed-key')
   assert.equal(resolveGlmOcrConfig().baseUrl, 'https://example.test/api')
@@ -60,6 +62,36 @@ test('GLM-OCR calls layout parsing and turns its Markdown into the answer contra
   assert.equal(result.usage.cacheReadTokens, 100)
 })
 
+test('GLM-4.6V chat mode sends the targeted prompt and disables thinking', async (t) => {
+  let captured
+  const server = http.createServer(async (req, res) => {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    captured = { url: req.url, body: JSON.parse(Buffer.concat(chunks).toString('utf8')) }
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({
+      choices: [{ message: { content: '```json\n{"rotation":0,"code":"01201004466","alternatives":[],"confidence":"high"}\n```' }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+    }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const { port } = server.address()
+  const result = await callGlmOcr(
+    { apiKey: 'test-key-1234567890', baseUrl: `http://127.0.0.1:${port}`, model: 'glm-4.6v-flash' },
+    [{ data: Buffer.from('image-bytes'), mediaType: 'image/jpeg' }],
+    '只读管子上的手写编号',
+    { maxTokens: 500 },
+  )
+  assert.equal(captured.url, '/chat/completions')
+  assert.equal(captured.body.model, 'glm-4.6v-flash')
+  assert.deepEqual(captured.body.thinking, { type: 'disabled' })
+  assert.equal(captured.body.messages[0].content[0].image_url.url, `data:image/jpeg;base64,${Buffer.from('image-bytes').toString('base64')}`)
+  assert.equal(captured.body.messages[0].content[1].text, '只读管子上的手写编号')
+  assert.match(result.text, /01201004466/)
+  assert.equal(result.usage.inputTokens, 100)
+})
+
 test('GLM-OCR reports API errors without exposing the key', async (t) => {
   const server = http.createServer((req, res) => {
     res.writeHead(401, { 'content-type': 'application/json' })
@@ -86,7 +118,7 @@ test('resolveVisionTarget uses the DSH plugin API key', async () => {
   configureGlmOcr({ apiKey: 'dsh-key-1234567890' })
   const target = await resolveVisionTarget()
   assert.equal(target.provider, 'zhipu')
-  assert.equal(target.model, 'glm-ocr')
+  assert.equal(target.model, 'glm-4.6v-flash')
   assert.equal(target.glmOcr.apiKey, 'dsh-key-1234567890')
 })
 

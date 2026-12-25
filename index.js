@@ -322,7 +322,8 @@ async function runBatch(ctx, agent, args, signal, hooks = {}) {
 }
 
 export const Config = z.object({
-  apiKey: z.string().description('智谱 GLM-OCR API Key').default(''),
+  apiKey: z.string().description('智谱 API Key').default(''),
+  model: z.string().description('智谱模型：默认 glm-4.6v-flash 读取手写标签；glm-ocr 适合文档解析').default('glm-4.6v-flash'),
   baseUrl: z.string().description('智谱 API 地址，默认 https://open.bigmodel.cn/api/paas/v4').default('https://open.bigmodel.cn/api/paas/v4'),
 })
 
@@ -339,7 +340,7 @@ export function apply(ctx, config) {
   ctx.tools.register({
     name: TOOL_NAME,
     description: '识别 Categorizer 导出的照片 ZIP 中的样本管标签编码，并按盒子坐标整理成 CSV。'
-      + '固定使用智谱 GLM-OCR 读取标签，不再使用 DSH 当前模型。必须先在 DSH 插件设置里填写智谱 API Key；没有 Key 时识别会直接报错。无需在本机安装 OCR 引擎。'
+      + '默认使用智谱 GLM-4.6V-Flash 读取手写标签；也可在插件配置里改用 glm-ocr 文档解析。必须填写智谱 API Key；没有 Key 时识别会直接报错。不使用 DSH 当前模型。'
       + '自动裁切标签并尝试 0/90/180/270 度旋转，保留模型给出的多个候选值；数字、LQ 等字母开头均可。'
       + '默认处理当前工作目录下所有 ZIP；可用 boxes 限定盒子（例如 ["测试 1223"]）。'
       + '输出包含盒子坐标、识别编号、候选值、识别状态、原记录核对、识别方向和模型信息。'
