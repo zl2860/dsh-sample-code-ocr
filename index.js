@@ -322,12 +322,15 @@ async function runBatch(ctx, agent, args, signal, hooks = {}) {
 }
 
 export const Config = z.object({
-  apiKey: z.string().required().description('智谱 GLM-OCR API Key'),
+  apiKey: z.string().description('智谱 GLM-OCR API Key').default(''),
   baseUrl: z.string().description('智谱 API 地址，默认 https://open.bigmodel.cn/api/paas/v4').default('https://open.bigmodel.cn/api/paas/v4'),
 })
 
 export function apply(ctx, config) {
   configureGlmOcr(config)
+  ctx.inject(['settings'], (child) => {
+    child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
+  })
   const workbenchReady = getWorkbenchServer()
   workbenchReady.catch(error => console.warn('[sample-code-ocr] workbench server unavailable:', error?.message ?? error))
   ctx.effect(() => () => {

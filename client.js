@@ -52,6 +52,7 @@ window.__ModuleLoader__.load({
       warnings: '提示',
       workbench: '打开工作台',
       lastWorkbench: '继续核对',
+      keyHint: 'GLM-OCR API Key 在 DSH 左侧“插件”页打开“样本编码识别”的配置里填写。没有填写时不能识别。',
       privacyShort: '识别时会把图片发给智谱 GLM-OCR。结果会保存下来，之后可以慢慢核对。',
       guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录或粘贴 ZIP 文件路径，再点“识别新增”。',
       guide2: '识别完成后自动进入工作台管理；已有识别结果时，随时点“继续核对”。',
@@ -132,6 +133,7 @@ window.__ModuleLoader__.load({
       warnings: 'Warnings',
       workbench: 'Open workbench',
       lastWorkbench: 'Continue review',
+      keyHint: 'Enter the GLM-OCR API key in the Sample Code OCR configuration under Plugins in DSH. Recognition does not run until a key is saved.',
       privacyShort: 'Recognition sends the images to Zhipu GLM-OCR. Results are saved for later review.',
       guide1: 'Import label files: put new ZIPs in a folder, choose it, and press Recognize new.',
       guide2: 'After recognition the workbench opens automatically; existing results can be reopened with Continue review.',
@@ -230,6 +232,7 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-bg-layer-1);
 }
 .sc-ocr-label { font-size: 13px; font-weight: 500; line-height: 20px; }
+.sc-ocr-keyHint { border-color: var(--dsw-alias-border-l1); }
 .sc-ocr-guide { padding: 12px 16px; }
 .sc-ocr-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
 .sc-ocr-steps li::marker { color: var(--dsw-alias-brand-primary); font-weight: 600; }
@@ -1524,6 +1527,8 @@ window.__ModuleLoader__.load({
               h('li', null, tx('guide1')),
               h('li', null, tx('guide2')),
               h('li', null, tx('guide3')))),
+          h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
+            h('p', { className: 'sc-ocr-note' }, tx('keyHint'))),
           h('section', { className: 'sc-ocr-card' },
             h('form', { className: 'sc-ocr-actions', style: { flexDirection: 'column', alignItems: 'stretch' }, onSubmit: handleRun },
               h('label', { className: 'sc-ocr-label', htmlFor: dirInputId }, tx('directoryLabel')),
