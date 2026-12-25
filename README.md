@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -55,31 +55,13 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 1. 打开 https://bigmodel.cn/ 注册并登录，按页面提示完成实名认证
 2. 在 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 创建 API Key
-3. 在 DSH 主目录下创建配置文件
+3. 打开 DSH 的插件页，找到“样本编码识别”，打开它的配置
+4. 在 API Key 一栏粘贴智谱 Key，保存
+5. 回到插件，识别时 CSV 的“识别引擎”会显示 `zhipu/glm-ocr`
 
-```text
-~/.dsh/sample-code-ocr/glm-ocr.json
-```
+DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定为 `glm-ocr`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。
 
-Windows 路径是：
-
-```text
-%USERPROFILE%\.dsh\sample-code-ocr\glm-ocr.json
-```
-
-文件内容：
-
-```json
-{
-  "apiKey": "你的智谱 API Key"
-}
-```
-
-4. 完全退出并重新打开 DSH，再识别时 CSV 的“识别引擎”会显示 `zhipu/glm-ocr`
-
-也可以不用配置文件，改为设置环境变量 `ZHIPUAI_API_KEY`。另外支持 `ZHIPU_API_KEY`、`GLM_OCR_API_KEY`、`GLM_OCR_CONFIG`、`GLM_OCR_BASE_URL`。模型固定为 `glm-ocr`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。
-
-配置文件只保存在本机，插件不会把 Key 写进 CSV 或日志。标签图片会发给智谱。没有配置 Key 时插件直接报错，不会回退到 DSH 模型。GLM-OCR 目前的 API 价格是输入和输出各 0.2 元每百万 tokens，以智谱价格页为准。识别后仍然建议在复核工作台人工确认，模型读数不是证明。
+没有配置 Key 时插件会直接报错，不会回退到 DSH 模型。标签图片会发给智谱，Key 不会写进 CSV 或日志。GLM-OCR 目前的 API 价格是输入和输出各 0.2 元每百万 tokens，以智谱价格页为准。识别后仍然建议在复核工作台人工确认，模型读数不是证明。
 
 ## 复核工作台
 
@@ -134,7 +116,7 @@ Windows 路径是：
 
 ## 数据发送到哪里
 
-识别时会把裁切后的标签图片发给智谱 GLM-OCR。API Key 由本机的 `glm-ocr.json` 或环境变量提供，只用于调用智谱接口。插件不会把 Key 写进 CSV 或日志，也不会回退到 DSH 当前模型。
+识别时会把裁切后的标签图片发给智谱 GLM-OCR。API Key 由 DSH 的插件配置提供，只用于调用智谱接口。插件不会把 Key 写进 CSV 或日志，也不会回退到 DSH 当前模型。
 
 复核工作台使用的本地服务只监听 `127.0.0.1`，只在 DSH 运行期间存在。样本库、裁剪图、CSV 和检查点都留在本机，不会因为导出被上传到别处。
 
@@ -157,7 +139,7 @@ Windows 路径是：
 - Q: The Sample Code OCR entry is missing from the sidebar
   - A: Refresh DSH. If it still does not appear, open the Plugins page and check whether the plugin is enabled or shows an install error
 - Q: Recognition says GLM-OCR is not configured
-  - A: Register at bigmodel.cn, create an API key, write it to `~/.dsh/sample-code-ocr/glm-ocr.json`, and restart DSH. The plugin no longer uses the DSH model
+  - A: Register at bigmodel.cn, create an API key, open this plugin's configuration in DSH, paste it into the API Key field, and save. The plugin no longer uses the DSH model
 - Q: The export button is grey
   - A: Check the selected box. It still has unreviewed rows, or "All boxes" is selected and some box is unfinished. Switch to a completed box or finish every row
 - Q: I chose a folder, but no export file appeared
@@ -165,7 +147,7 @@ Windows 路径是：
 - Q: On Windows, the folder picker does not show the ZIP
   - A: The picker selects folders only. Choose the folder that contains the ZIP, or paste the ZIP full path into the field and click Recognize new. Do not enter the ZIP as a compressed folder
 - Q: How do I configure GLM-OCR
-  - A: Register at bigmodel.cn, create an API key, write it to `~/.dsh/sample-code-ocr/glm-ocr.json`, and restart DSH. The recognition engine column shows `zhipu/glm-ocr`
+  - A: Register at bigmodel.cn, create an API key, open this plugin's configuration in DSH, paste it into the API Key field, and save. The recognition engine column shows `zhipu/glm-ocr`
 - Q: Why was a sample not recognized again
   - A: The library already contains that sample ID. New ZIPs only add images that are not in the library. To run a sample again, remove its row from the library first
 - Q: Where are results from older plugin versions
@@ -201,7 +183,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-0.9.0. Requires DSH 0.2.2-rc.3 or newer.
+1.0.0. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 
