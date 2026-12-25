@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-0.7.7-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-0.7.8-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -53,7 +53,7 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 ![复核工作台布局示意](docs/workbench.svg)
 
-工作台直接开在 DSH 主面板里。左边是记录列表，每条都标着盒名称和格位；上方能按盒筛选，也能切换全部、未复核、需复核、未识别、已修改、已确认。中间是标签大图，可以切换 0、90、180、270 度，或者查看原图。右边是识别编号、候选值、原记录核对和备注。
+工作台直接开在 DSH 主面板里。中间是图片核查，占主要空间；右侧是盒内记录列表，比原来窄一些。记录列表按盒筛选，也能切换全部、未复核、需复核、未识别、已修改、已确认。图片下方有原图和裁剪图缩略图，默认显示裁剪图，可以切换 0、90、180、270 度，也可以直接看原图。图片支持放大、缩小和适应窗口，放大后可以滚动查看。识别编号、候选值、原记录核对和备注在图片下方。
 
 修改编码后会自动保存，并把这一行标成“已修改”。点“确认”会把这一行标成“已确认”。两种状态都算复核过。保存失败时，行上会显示“没保存上”，顶部也能点重试。
 
@@ -166,7 +166,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-0.7.7. Requires DSH 0.2.2-rc.3 or newer.
+0.7.8. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 

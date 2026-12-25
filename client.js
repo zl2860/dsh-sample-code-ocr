@@ -81,6 +81,11 @@ window.__ModuleLoader__.load({
       wbNone: '没有找到记录',
       wbImageAlt: '样本管标签',
       wbNoImage: '这一条没有图片',
+      wbImages: '图片',
+      wbZoom: '缩放',
+      wbZoomIn: '放大',
+      wbZoomOut: '缩小',
+      wbFit: '适应',
       wbOrientation: '方向',
       wbOriginal: '原图',
       wbCrop: '裁剪图',
@@ -156,6 +161,11 @@ window.__ModuleLoader__.load({
       wbNone: 'No records found',
       wbImageAlt: 'Sample tube label',
       wbNoImage: 'No image for this record',
+      wbImages: 'Images',
+      wbZoom: 'Zoom',
+      wbZoomIn: 'Zoom in',
+      wbZoomOut: 'Zoom out',
+      wbFit: 'Fit',
       wbOrientation: 'Rotation',
       wbOriginal: 'Original',
       wbCrop: 'Crop',
@@ -370,10 +380,11 @@ window.__ModuleLoader__.load({
   font: inherit; font-size: 12px; padding: 0 6px;
 }
 .sc-wb-headActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.sc-wb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 268px minmax(0, 1fr); }
+.sc-wb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 232px; }
 .sc-wb-side {
+  grid-column: 2; grid-row: 1;
   min-width: 0; min-height: 0; display: flex; flex-direction: column;
-  background: var(--dsw-alias-bg-layer-1); border-right: 0.5px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-1); border-left: 0.5px solid var(--dsw-alias-border-l1);
 }
 .sc-wb-filters { padding: 8px 10px; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
 .sc-wb-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -386,10 +397,10 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l2);
   color: var(--dsw-alias-label-primary); font-weight: 600;
 }
-.sc-wb-list { flex: 1; min-height: 0; overflow: auto; padding: 5px; }
+.sc-wb-list { flex: 1; min-height: 0; overflow: auto; padding: 4px; }
 .sc-wb-item {
   box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: 3px;
-  padding: 8px 9px; margin: 2px 0; border: 0.5px solid transparent; border-radius: 7px;
+  padding: 6px 8px; margin: 1px 0; border: 0.5px solid transparent; border-radius: 7px;
   background: transparent; color: var(--dsw-alias-label-primary); text-align: left; cursor: pointer;
 }
 .sc-wb-item:hover { background: var(--dsw-alias-bg-layer-2); }
@@ -404,7 +415,7 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-bg-layer-2);
 }
 .sc-wb-coord { font-size: 11px; color: var(--dsw-alias-label-secondary); }
-.sc-wb-itemCode { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-wb-itemCode { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-wb-badge {
   display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
   font-size: 11px; line-height: 17px; color: var(--dsw-alias-label-secondary);
@@ -414,8 +425,9 @@ window.__ModuleLoader__.load({
 .sc-wb-badge.warn { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent); }
 .sc-wb-badge.danger { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); }
 .sc-wb-badge.manual { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); }
-.sc-wb-review { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.sc-wb-review > .sc-wb-visual, .sc-wb-review > .sc-wb-detail { flex: 1; }
+.sc-wb-review { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.sc-wb-review > .sc-wb-visual { flex: 1 1 0; min-height: 0; }
+.sc-wb-review > .sc-wb-detail { flex: 0 0 auto; max-height: 38%; }
 .sc-wb-visual { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--dsw-alias-bg-layer-2); }
 .sc-wb-visualHead {
   display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 12px;
@@ -424,11 +436,19 @@ window.__ModuleLoader__.load({
 .sc-wb-spacer { flex: 1; }
 .sc-wb-file { font-size: 11px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
 .sc-wb-imageWrap {
-  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-  padding: 10px; overflow: hidden; background: var(--dsw-alias-bg-layer-2);
+  flex: 1; min-height: 0; padding: 8px; overflow: hidden; background: var(--dsw-alias-bg-layer-2);
 }
-.sc-wb-image {
-  display: block; max-width: 100%; max-height: 100%; object-fit: contain;
+.sc-wb-zoomViewport {
+  display: flex; width: 100%; height: 100%; overflow: auto;
+  border-radius: 4px; background: var(--dsw-alias-bg-base);
+}
+.sc-wb-zoomFit {
+  display: block; max-width: 100%; max-height: 100%; margin: auto; object-fit: contain;
+  border-radius: 4px; background: var(--dsw-alias-bg-base);
+}
+.sc-wb-zoomStage { flex: none; margin: auto; }
+.sc-wb-zoomImg {
+  display: block; width: 100%; height: 100%; object-fit: fill;
   border-radius: 4px; background: var(--dsw-alias-bg-base);
 }
 .sc-wb-visualBar {
@@ -442,11 +462,35 @@ window.__ModuleLoader__.load({
 }
 .sc-wb-rot:hover, .sc-wb-original:hover { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
 .sc-wb-rot[aria-pressed="true"] { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
-.sc-wb-original { margin-left: auto; }
+.sc-wb-rot:disabled { opacity: .45; cursor: default; }
 .sc-wb-detail {
-  min-width: 0; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
-  background: var(--dsw-alias-bg-layer-1); border-left: 0.5px solid var(--dsw-alias-border-l1);
+  min-width: 0; min-height: 0; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--dsw-alias-bg-layer-1); border-top: 0.5px solid var(--dsw-alias-border-l1);
 }
+.sc-wb-thumbs { display: flex; align-items: flex-end; gap: 4px; flex-wrap: wrap; }
+.sc-wb-thumb {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px;
+  border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 5px;
+  background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-secondary);
+  font: inherit; font-size: 10px; line-height: 1.2; cursor: pointer;
+}
+.sc-wb-thumb:hover { border-color: var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); }
+.sc-wb-thumb[aria-pressed="true"] { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
+.sc-wb-thumb img {
+  display: block; width: 52px; height: 34px; object-fit: contain; border-radius: 3px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+.sc-wb-zoom { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.sc-wb-zoomValue {
+  min-width: 38px; text-align: center; font-size: 11px; color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.sc-wb-fit {
+  border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 5px; background: transparent;
+  color: var(--dsw-alias-label-secondary); padding: 3px 7px; font: inherit; font-size: 11px; cursor: pointer;
+}
+.sc-wb-fit:hover { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
+.sc-wb-fit:disabled { opacity: .45; cursor: default; }
 .sc-wb-detailBadges { display: flex; flex-wrap: wrap; gap: 5px; }
 .sc-wb-code {
   box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1.5px solid var(--dsw-alias-border-l2);
@@ -465,11 +509,11 @@ window.__ModuleLoader__.load({
 .sc-wb-warnings summary { cursor: pointer; }
 .sc-wb-export { margin: 8px 16px 0; padding: 7px 10px; border: 0.5px solid var(--dsw-alias-state-success-primary); border-radius: 7px; color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 8%, transparent); font-size: 12px; overflow-wrap: anywhere; }
 @media (max-width: 900px) {
-  .sc-wb-body { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 30vh) minmax(0, 1fr); }
-  .sc-wb-side { border-right: 0; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
-  .sc-wb-review { overflow: auto; }
+  .sc-wb-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(120px, 26vh); }
+  .sc-wb-review { grid-column: 1; grid-row: 1; }
+  .sc-wb-side { grid-column: 1; grid-row: 2; border-left: 0; border-top: 0.5px solid var(--dsw-alias-border-l1); }
   .sc-wb-visual { min-height: 220px; }
-  .sc-wb-detail { border-left: 0; border-top: 0.5px solid var(--dsw-alias-border-l1); }
+  .sc-wb-detail { max-height: 42%; }
 }
 `
 
@@ -547,6 +591,63 @@ window.__ModuleLoader__.load({
       return String(value).replace(/^\d{4}-\d{2}-\d{2} /, '')
     }
 
+    function ZoomableImage({ src, alt, zoom = 1 }) {
+      const viewportRef = React.useRef(null)
+      const [box, setBox] = React.useState({ width: 0, height: 0 })
+      const [natural, setNatural] = React.useState(null)
+
+      React.useEffect(() => {
+        setNatural(null)
+        const node = viewportRef.current
+        if (node) node.scrollTo(0, 0)
+      }, [src])
+
+      React.useEffect(() => {
+        const node = viewportRef.current
+        if (!node) return undefined
+        const update = () => setBox({ width: node.clientWidth, height: node.clientHeight })
+        update()
+        if (typeof ResizeObserver !== 'undefined') {
+          const observer = new ResizeObserver(update)
+          observer.observe(node)
+          return () => observer.disconnect()
+        }
+        window.addEventListener('resize', update)
+        return () => window.removeEventListener('resize', update)
+      }, [])
+
+      const onLoad = event => {
+        const image = event.currentTarget
+        if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+          setNatural({ width: image.naturalWidth, height: image.naturalHeight })
+        }
+      }
+      const fit = natural && box.width > 0 && box.height > 0
+        ? Math.min(box.width / natural.width, box.height / natural.height)
+        : 0
+      const scale = fit * zoom
+
+      return h('div', { className: 'sc-wb-zoomViewport', ref: viewportRef },
+        fit > 0
+          ? h('div', {
+            className: 'sc-wb-zoomStage',
+            style: { width: `${natural.width * scale}px`, height: `${natural.height * scale}px` },
+          }, h('img', {
+            className: 'sc-wb-zoomImg',
+            src,
+            alt,
+            draggable: false,
+            onLoad,
+          }))
+          : h('img', {
+            className: 'sc-wb-zoomFit',
+            src,
+            alt,
+            draggable: false,
+            onLoad,
+          }))
+    }
+
     function WorkbenchPage(props) {
       const { base, token, jobId, dir, tx, onBack, pickDirectory } = props
       const [job, setJob] = React.useState(null)
@@ -605,6 +706,7 @@ window.__ModuleLoader__.load({
               ...row,
               _rotation: Number(row.primaryRotation) || 0,
               _original: false,
+              _zoom: 1,
             }))
             setJob(data)
             setRows(nextRows)
@@ -947,10 +1049,15 @@ window.__ModuleLoader__.load({
       let detail = null
       if (current) {
         const crops = current.images?.crops || []
-        const crop = !current._original && crops.find(item => Number(item.rotation) === Number(current._rotation))
-        const imageUrl = current._original
-          ? (current.images?.original || '')
-          : (crop?.url || current.images?.original || crops[0]?.url || '')
+        const originalUrl = current.images?.original || ''
+        const showingOriginal = (current._original && Boolean(originalUrl)) || crops.length === 0
+        const crop = !showingOriginal && crops.find(item => Number(item.rotation) === Number(current._rotation))
+        const imageUrl = showingOriginal
+          ? (originalUrl || crop?.url || crops[0]?.url || '')
+          : (crop?.url || crops[0]?.url || originalUrl || '')
+        const zoom = Math.min(4, Math.max(1, Number(current._zoom) || 1))
+        const setZoom = value => setRows(previous => previous.map(row => row.index === current.index ? { ...row, _zoom: Math.min(4, Math.max(1, value)) } : row))
+        const zoomBy = value => setZoom(zoom + value)
         visual = h('div', { className: 'sc-wb-visual' },
           h('div', { className: 'sc-wb-visualHead' },
             h('span', { className: 'sc-wb-boxBadge' }, current.boxName || tx('wbNoBox')),
@@ -959,22 +1066,54 @@ window.__ModuleLoader__.load({
             h('span', { className: 'sc-wb-file' }, current.imagePath || current.archive || '')),
           h('div', { className: 'sc-wb-imageWrap' },
             imageUrl
-              ? h('img', { className: 'sc-wb-image', src: imageUrl, alt: tx('wbImageAlt'), draggable: false })
+              ? h(ZoomableImage, { src: imageUrl, alt: tx('wbImageAlt'), zoom })
               : h('span', { className: 'sc-wb-empty' }, tx('wbNoImage'))),
           h('div', { className: 'sc-wb-visualBar' },
-            h('span', { className: 'sc-wb-barLabel' }, tx('wbOrientation')),
-            crops.map(cropItem => h('button', {
-              key: cropItem.rotation,
-              type: 'button',
-              className: 'sc-wb-rot',
-              'aria-pressed': String(!current._original && Number(cropItem.rotation) === Number(current._rotation)),
-              onClick: () => setRows(previous => previous.map(row => row.index === current.index ? { ...row, _rotation: Number(cropItem.rotation), _original: false } : row)),
-            }, `${cropItem.rotation}°`)),
-            h('button', {
-              type: 'button',
-              className: 'sc-wb-original',
-              onClick: () => setRows(previous => previous.map(row => row.index === current.index ? { ...row, _original: !row._original } : row)),
-            }, current._original ? tx('wbCrop') : tx('wbOriginal'))))
+            h('span', { className: 'sc-wb-barLabel' }, tx('wbImages')),
+            h('div', { className: 'sc-wb-thumbs' },
+              originalUrl
+                ? h('button', {
+                  type: 'button',
+                  className: 'sc-wb-thumb',
+                  'aria-pressed': String(showingOriginal),
+                  title: tx('wbOriginal'),
+                  onClick: () => setRows(previous => previous.map(row => row.index === current.index ? { ...row, _original: true } : row)),
+                }, h('img', { src: originalUrl, alt: tx('wbOriginal'), draggable: false, loading: 'lazy' }), h('span', null, tx('wbOriginal')))
+                : null,
+              crops.map(cropItem => h('button', {
+                key: cropItem.rotation,
+                type: 'button',
+                className: 'sc-wb-thumb',
+                'aria-pressed': String(!showingOriginal && Number(cropItem.rotation) === Number(current._rotation)),
+                title: `${tx('wbCrop')} ${cropItem.rotation}°`,
+                onClick: () => setRows(previous => previous.map(row => row.index === current.index ? { ...row, _rotation: Number(cropItem.rotation), _original: false } : row)),
+              }, h('img', { src: cropItem.url, alt: `${tx('wbCrop')} ${cropItem.rotation}°`, draggable: false, loading: 'lazy' }), h('span', null, `${tx('wbCrop')} ${cropItem.rotation}°`)))),
+            h('div', { className: 'sc-wb-zoom' },
+              h('span', { className: 'sc-wb-barLabel' }, tx('wbZoom')),
+              h('button', {
+                type: 'button',
+                className: 'sc-wb-rot',
+                title: tx('wbZoomOut'),
+                'aria-label': tx('wbZoomOut'),
+                disabled: zoom <= 1,
+                onClick: () => zoomBy(-0.25),
+              }, '−'),
+              h('span', { className: 'sc-wb-zoomValue' }, `${Math.round(zoom * 100)}%`),
+              h('button', {
+                type: 'button',
+                className: 'sc-wb-rot',
+                title: tx('wbZoomIn'),
+                'aria-label': tx('wbZoomIn'),
+                disabled: zoom >= 4,
+                onClick: () => zoomBy(0.25),
+              }, '+'),
+              h('button', {
+                type: 'button',
+                className: 'sc-wb-fit',
+                title: tx('wbFit'),
+                disabled: zoom === 1,
+                onClick: () => setZoom(1),
+              }, tx('wbFit')))))
         const metaParts = []
         if (current.recordCheck === '原记录为空') metaParts.push(`${tx('wbRecord')}：${tx('wbEmpty')}`)
         else if (current.recordCheck) metaParts.push(`${tx('wbRecord')}：${current.recordCode || tx('wbEmpty')}，${tx('wbRecordCheck')}：${current.recordCheck}`)

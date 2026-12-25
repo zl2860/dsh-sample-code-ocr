@@ -20,3 +20,8 @@ test('ZIP path detection is case-insensitive and leaves folders alone', () => {
   assert.equal(helpers.isZipPath('C:\\Users\\me\\Desktop'), false)
   assert.equal(helpers.parentDirectory('/Users/me/Desktop/a.zip'), '/Users/me/Desktop')
 })
+
+test('the DSH client module parses', async () => {
+  const client = await fsp.readFile(new URL('../client.js', import.meta.url), 'utf8')
+  assert.doesNotThrow(() => new Function(client))
+})
