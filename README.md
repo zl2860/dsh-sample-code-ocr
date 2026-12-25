@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -51,7 +51,7 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 
 ## 配置 GLM-OCR
 
-插件固定调用智谱 GLM-OCR，不再走 DSH 的模型路由。这个配置只影响本插件，DSH 其他会话的模型不会改变。没有配置 Key 时，识别会在开始前停下。
+插件固定调用智谱 GLM-OCR 的官方 `/layout_parsing` 文档解析接口，不再走 DSH 的模型路由。这个配置只影响本插件，DSH 其他会话的模型不会改变。没有配置 Key 时，识别会在开始前停下。
 
 1. 打开 https://bigmodel.cn/ 注册并登录，按页面提示完成实名认证
 2. 在 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 创建 API Key
@@ -62,6 +62,18 @@ dsh plugin --profile desktop add /path/to/dsh-sample-code-ocr
 DSH 会把这个配置保存到当前 profile 的插件配置里。模型固定为 `glm-ocr`，默认地址是 `https://open.bigmodel.cn/api/paas/v4`。不需要再手工创建 JSON 文件或设置环境变量。
 
 没有配置 Key 时插件会直接报错，不会回退到 DSH 模型。标签图片会发给智谱，Key 不会写进 CSV 或日志。GLM-OCR 目前的 API 价格是输入和输出各 0.2 元每百万 tokens，以智谱价格页为准。识别后仍然建议在复核工作台人工确认，模型读数不是证明。
+
+## 识别失败排查
+
+识别失败时界面会显示完整报错。先看状态码：
+
+- HTTP 401 或 403：API Key 无效、项目没有权限，或 Key 复制不完整
+- HTTP 400：请求参数或模型接口被拒绝，检查 Key 是否对应智谱中国站
+- HTTP 404：接口地址不对，默认应为 `https://open.bigmodel.cn/api/paas/v4`
+- 没有返回文字：标签太小、旋转后太模糊，或图片格式不受支持
+- 网络错误：本机不能访问智谱接口
+
+插件现在每条标签会请求 `/layout_parsing`，模型固定为 `glm-ocr`。接口返回的 Markdown 会转成插件需要的编号、候选值和方向；原始 Markdown 保留在明细 CSV 的“模型原始回答”列。两遍核对会复用同一张图的缓存，避免重复计费。
 
 ## 复核工作台
 
@@ -183,7 +195,7 @@ docs/                    Diagrams used by this README
 
 ## Current version
 
-1.1.0. Requires DSH 0.2.2-rc.3 or newer.
+1.2.0. Requires DSH 0.2.2-rc.3 or newer.
 
 ## License
 

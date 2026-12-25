@@ -15,6 +15,12 @@ test('model JSON is parsed even when wrapped in a Markdown fence', () => {
   assert.equal(parsed.parseFailed, false)
 })
 
+test('GLM-OCR Markdown source text is kept for the detail CSV', () => {
+  const parsed = parseModelAnswer('{"rotation":90,"code":"LQ123456","alternatives":[],"confidence":"high","raw":"# LQ123456\\n标签文字"}')
+  assert.equal(parsed.code, 'LQ123456')
+  assert.equal(parsed.raw, '# LQ123456\n标签文字')
+})
+
 test('a malformed answer still exposes a code-like fallback and is marked for review', () => {
   const parsed = parseModelAnswer('answer: LQ1234567')
   assert.equal(parsed.parseFailed, true)

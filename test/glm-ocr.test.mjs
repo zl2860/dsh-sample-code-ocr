@@ -19,7 +19,7 @@ test('DSH plugin config sets the API key and always uses glm-ocr', () => {
   assert.equal(resolveGlmOcrConfig(), null)
 })
 
-test('GLM-OCR sends image data, model, prompt, and maps the chat usage', async (t) => {
+test('GLM-OCR calls layout parsing and turns its Markdown into the answer contract', async (t) => {
   let captured
   const server = http.createServer(async (req, res) => {
     const chunks = []
@@ -32,7 +32,7 @@ test('GLM-OCR sends image data, model, prompt, and maps the chat usage', async (
     }
     res.writeHead(200, { 'content-type': 'application/json' })
     res.end(JSON.stringify({
-      choices: [{ message: { content: '{"rotation":0,"code":"LQ123456","alternatives":[],"confidence":"high"}' }, finish_reason: 'stop' }],
+      md_results: '# LQ123456\n\n标签文字',
       usage: { prompt_tokens: 1200, completion_tokens: 20, total_tokens: 1220, prompt_tokens_details: { cached_tokens: 100 } },
     }))
   })
@@ -46,16 +46,15 @@ test('GLM-OCR sends image data, model, prompt, and maps the chat usage', async (
     { maxTokens: 321 },
   )
   assert.equal(captured.method, 'POST')
-  assert.equal(captured.url, '/chat/completions')
+  assert.equal(captured.url, '/layout_parsing')
   assert.equal(captured.authorization, 'Bearer test-key')
   assert.equal(captured.body.model, 'glm-ocr')
-  assert.equal(captured.body.temperature, 0)
-  assert.equal(captured.body.max_tokens, 321)
-  assert.equal(captured.body.stream, false)
-  assert.equal(captured.body.messages[0].content[0].type, 'image_url')
-  assert.equal(captured.body.messages[0].content[0].image_url.url, `data:image/jpeg;base64,${Buffer.from('image-bytes').toString('base64')}`)
-  assert.equal(captured.body.messages[0].content[1].text, '识别标签并只返回 JSON')
-  assert.match(result.text, /LQ123456/)
+  assert.equal(captured.body.file, `data:image/jpeg;base64,${Buffer.from('image-bytes').toString('base64')}`)
+  assert.equal(captured.body.messages, undefined)
+  const answer = JSON.parse(result.text)
+  assert.equal(answer.code, 'LQ123456')
+  assert.equal(answer.rotation, 0)
+  assert.equal(answer.raw, '# LQ123456\n\n标签文字')
   assert.equal(result.usage.inputTokens, 1200)
   assert.equal(result.usage.outputTokens, 20)
   assert.equal(result.usage.cacheReadTokens, 100)
