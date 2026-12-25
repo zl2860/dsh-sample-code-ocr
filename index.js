@@ -327,7 +327,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: TOOL_NAME,
     description: '识别 Categorizer 导出的照片 ZIP 中的样本管标签编码，并按盒子坐标整理成 CSV。'
-      + '使用当前 DSH 会话已选中视觉模型（默认 DeepSeek 视觉模型）读取标签；无需在本机安装 OCR 引擎或填写 API Key。'
+      + '默认使用当前 DSH 会话选中的视觉模型读取标签；配置智谱 GLM-OCR 后优先使用 GLM-OCR。无需在本机安装 OCR 引擎；默认模式不需要 API Key。'
       + '自动裁切标签并尝试 0/90/180/270 度旋转，保留模型给出的多个候选值；数字、LQ 等字母开头均可。'
       + '默认处理当前工作目录下所有 ZIP；可用 boxes 限定盒子（例如 ["测试 1223"]）。'
       + '输出包含盒子坐标、识别编号、候选值、识别状态、原记录核对、识别方向和模型信息。'
