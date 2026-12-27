@@ -566,7 +566,7 @@ export function apply(ctx, config) {
         },
       },
       render(_args, value) {
-        return value?.ok ? '旧配置字段已清理。' : `配置清理失败：${value?.error || '未知错误'}`
+        return [{ type: 'text', text: value?.ok ? '旧配置字段已清理。' : `配置清理失败：${value?.error || '未知错误'}` }]
       },
     },
     async execute() {

@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-sample-code-ocr",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "private": true,
   "type": "module",
   "description": "Persistent in-DSH sample library with DeepSeek/Qwen OCR, ZIP picker, box-aware review, per-box CSV export, and resumable imports.",
