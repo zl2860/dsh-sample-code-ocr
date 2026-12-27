@@ -554,6 +554,21 @@ export function apply(ctx, config) {
     name: 'sample_code_ocr_cleanup_config',
     description: '一次性的配置清理工具：删除本插件历史版本留下的旧引擎字段，只保留当前引擎设置。',
     parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['ok', 'removed'],
+        properties: {
+          ok: { type: 'boolean' },
+          removed: { type: 'boolean' },
+          error: { type: 'string' },
+        },
+      },
+      render(_args, value) {
+        return value?.ok ? '旧配置字段已清理。' : `配置清理失败：${value?.error || '未知错误'}`
+      },
+    },
     async execute() {
       const entry = ctx.fiber.entry
       const editor = ctx.get('configEditor')
