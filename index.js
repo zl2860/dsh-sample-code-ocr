@@ -550,6 +550,30 @@ export function apply(ctx, config) {
 
 
 
+  ctx.tools.register({
+    name: 'sample_code_ocr_cleanup_config',
+    description: '一次性的配置清理工具：删除本插件历史版本留下的旧引擎字段，只保留当前引擎设置。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    async execute() {
+      const entry = ctx.fiber.entry
+      const editor = ctx.get('configEditor')
+      if (entry === undefined || editor === undefined) {
+        return { ok: false, removed: false, error: '当前 profile 不支持插件配置编辑' }
+      }
+      try {
+        await editor.edit(entry, current => {
+          const next = { ...current }
+          for (const field of ['apiKey', 'model', 'baseUrl']) delete next[field]
+          if (!['dsh', 'qwen'].includes(next.provider)) next.provider = 'dsh'
+          return next
+        })
+        return { ok: true, removed: true }
+      } catch (error) {
+        return { ok: false, removed: false, error: error.message || '配置清理失败' }
+      }
+    },
+  })
+
   ctx.effect(() => ctx.commands.register({
     name: 'sample_code_ocr_status',
     description: '检查当前识别引擎状态和 Qwen OCR Key 是否已配置',
