@@ -338,12 +338,21 @@ export const Config = z.object({
  * config editor. The editor restarts the plugin; the next apply sees a clean
  * configuration.
  */
-function cleanupLegacyProviderFields(ctx, config) {
+function cleanupLegacyProviderFields(ctx) {
   const legacyFields = ['apiKey', 'model', 'baseUrl']
-  if (!legacyFields.some(field => Object.prototype.hasOwnProperty.call(config ?? {}, field))) return
   const entry = ctx.fiber.entry
   const editor = ctx.get('configEditor')
-  if (entry === undefined || editor === undefined) return
+  if (entry === undefined || editor === undefined || typeof editor.configuration !== 'function') return
+  let configuration
+  try {
+    configuration = editor.configuration()
+  } catch {
+    return
+  }
+  const row = Array.isArray(configuration) ? configuration.find(item => item?.entry === entry) : undefined
+  const raw = { ...(row?.inherited ?? {}), ...(row?.override ?? {}) }
+  const hasLegacy = legacyFields.some(field => Object.prototype.hasOwnProperty.call(raw, field))
+  if (!hasLegacy && ['dsh', 'qwen'].includes(raw.provider)) return
   void editor.edit(entry, current => {
     const next = { ...current }
     for (const field of legacyFields) delete next[field]
@@ -355,7 +364,7 @@ function cleanupLegacyProviderFields(ctx, config) {
 export function apply(ctx, config) {
   configureRecognitionProvider(config)
   configureQwenOcr(config)
-  cleanupLegacyProviderFields(ctx, config)
+  cleanupLegacyProviderFields(ctx)
   ctx.inject(['settings'], (child) => {
     child.effect(() => child.settings.configure({ auto: true }, ctx.fiber))
   })
