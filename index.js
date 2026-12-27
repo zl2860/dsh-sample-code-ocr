@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import z from '@deepseek-ai/schemastery'
 
 import { configureGlmOcr, resolveGlmOcrConfig, resolveRecognitionProvider, validateGlmOcrKey } from './lib/glm-ocr.mjs'
+import { configureQwenOcr, resolveQwenOcrConfig, validateQwenOcrKey } from './lib/qwen-ocr.mjs'
 import { processArchives } from './lib/pipeline.mjs'
 import { startWorkbenchServer } from './lib/workbench-server.mjs'
 
@@ -322,14 +323,18 @@ async function runBatch(ctx, agent, args, signal, hooks = {}) {
 }
 
 export const Config = z.object({
-  provider: z.string().description('识别引擎：dsh（默认，用 DSH 当前多模态模型）或 zhipu（智谱 GLM）').default('dsh'),
+  provider: z.string().description('识别引擎：dsh（默认，DSH 当前 DeepSeek 多模态模型）、qwen（Qwen OCR）或 zhipu（智谱 GLM）').default('dsh'),
   apiKey: z.string().description('智谱 API Key，仅 zhipu 模式需要').default(''),
   model: z.string().description('仅 zhipu 模式：hybrid（默认）、glm-4.6v-flash 或 glm-ocr 文档解析').default('hybrid'),
   baseUrl: z.string().description('智谱 API 地址，仅 zhipu 模式使用').default('https://open.bigmodel.cn/api/paas/v4'),
+  qwenApiKey: z.string().description('阿里云百炼 API Key，仅 qwen 模式需要').default(''),
+  qwenModel: z.string().description('Qwen OCR 模型：默认 qwen3.5-ocr，也可用 qwen-vl-ocr').default('qwen3.5-ocr'),
+  qwenBaseUrl: z.string().description('Qwen OCR API 地址，默认 https://dashscope.aliyuncs.com/compatible-mode/v1').default('https://dashscope.aliyuncs.com/compatible-mode/v1'),
 })
 
 export function apply(ctx, config) {
   configureGlmOcr(config)
+  configureQwenOcr(config)
   ctx.inject(['settings'], (child) => {
     child.effect(() => child.settings.configure({ auto: true }, ctx.fiber))
   })
@@ -341,7 +346,7 @@ export function apply(ctx, config) {
   ctx.tools.register({
     name: TOOL_NAME,
     description: '识别 Categorizer 导出的照片 ZIP 中的样本管标签编码，并按盒子坐标整理成 CSV。'
-      + '默认使用 DSH 当前选择的多模态模型识别；如果当前模型不支持图片，会在开始前报错。也可以在插件配置里把 provider 改成 zhipu，使用智谱 GLM 混合流程（glm-4.6v-flash 定位标签，再交给 glm-ocr 读取）。'
+      + '默认使用 DSH 当前选择的多模态 DeepSeek 模型识别；如果当前模型不支持图片，会在开始前报错。也可以在插件配置里把 provider 改成 qwen，使用阿里云百炼 Qwen OCR，或改成 zhipu 使用智谱 GLM 混合流程。'
       + '自动裁切标签并尝试 0/90/180/270 度旋转，保留模型给出的多个候选值；数字、LQ 等字母开头均可。'
       + '默认处理当前工作目录下所有 ZIP；可用 boxes 限定盒子（例如 ["测试 1223"]）。'
       + '输出包含盒子坐标、识别编号、候选值、识别状态、原记录核对、识别方向和模型信息。'
@@ -520,7 +525,15 @@ export function apply(ctx, config) {
     description: '检查 GLM-OCR API Key 是否已配置',
     recordInput: false,
     handler() {
-      if (resolveRecognitionProvider() === 'dsh') return { kind: 'success', text: 'GLM_OCR=dsh' }
+      const provider = resolveRecognitionProvider()
+      if (provider === 'dsh') return { kind: 'success', text: 'GLM_OCR=dsh' }
+      if (provider === 'qwen') {
+        const qwen = resolveQwenOcrConfig()
+        if (!qwen) return { kind: 'success', text: 'GLM_OCR=qwen_missing' }
+        const problem = validateQwenOcrKey(qwen.apiKey)
+        if (problem) return { kind: 'success', text: `GLM_OCR=qwen_invalid\n${problem}` }
+        return { kind: 'success', text: 'GLM_OCR=qwen_ready' }
+      }
       const config = resolveGlmOcrConfig()
       if (!config) return { kind: 'success', text: 'GLM_OCR=missing' }
       const problem = validateGlmOcrKey(config.apiKey)
@@ -549,6 +562,48 @@ export function apply(ctx, config) {
       return { kind: 'success', text: 'GLM_OCR=ready' }
     },
   }), 'sample-code-ocr: GLM-OCR key command')
+
+  ctx.effect(() => ctx.commands.register({
+    name: 'sample_code_ocr_qwen_set',
+    description: '保存 Qwen OCR API Key 到 DSH 插件配置',
+    recordInput: false,
+    async handler(invocation) {
+      const apiKey = invocation.rawInput.trim()
+      if (apiKey === '') return { kind: 'error', text: '缺少 Qwen OCR API Key' }
+      const keyProblem = validateQwenOcrKey(apiKey)
+      if (keyProblem) return { kind: 'error', text: keyProblem }
+      const entry = ctx.fiber.entry
+      const editor = ctx.get('configEditor')
+      if (!entry || !editor) return { kind: 'error', text: '当前 DSH profile 不支持保存插件配置' }
+      try {
+        await editor.edit(entry, current => ({ ...current, qwenApiKey: apiKey }))
+      } catch (error) {
+        return { kind: 'error', text: `Qwen OCR API Key 保存失败：${error.message}` }
+      }
+      return { kind: 'success', text: 'QWEN_OCR=ready' }
+    },
+  }), 'sample-code-ocr: Qwen OCR key command')
+
+  ctx.effect(() => ctx.commands.register({
+    name: 'sample_code_ocr_provider_set',
+    description: '切换识别引擎：dsh、qwen 或 zhipu',
+    recordInput: false,
+    async handler(invocation) {
+      const provider = invocation.rawInput.trim().toLowerCase()
+      if (!['dsh', 'qwen', 'zhipu'].includes(provider)) {
+        return { kind: 'error', text: '识别引擎只能是 dsh、qwen 或 zhipu' }
+      }
+      const entry = ctx.fiber.entry
+      const editor = ctx.get('configEditor')
+      if (!entry || !editor) return { kind: 'error', text: '当前 DSH profile 不支持保存插件配置' }
+      try {
+        await editor.edit(entry, current => ({ ...current, provider }))
+      } catch (error) {
+        return { kind: 'error', text: `识别引擎切换失败：${error.message}` }
+      }
+      return { kind: 'success', text: `PROVIDER=${provider}` }
+    },
+  }), 'sample-code-ocr: provider command')
 
   ctx.effect(() => ctx.commands.register({
     name: TOOL_NAME,

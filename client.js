@@ -62,8 +62,21 @@ window.__ModuleLoader__.load({
       keyNoSession: '当前没有可用的 DSH 会话，请先打开一个对话再保存 Key。',
       keyFailed: '智谱 API Key 保存失败。',
       keyReady: '智谱 API Key 已配置，可以识别。',
-      dshNote: '当前使用 DSH 当前选择的多模态模型识别，不需要填写智谱 API Key。要使用 GLM 流程，请在 DSH 插件页把 provider 改成 zhipu。',
-      privacyShort: '识别时会把图片发给智谱 GLM 视觉模型。结果会保存下来，之后可以慢慢核对。',
+      dshNote: '当前使用 DSH 当前选择的 DeepSeek 多模态模型识别，不需要额外 API Key。要使用 Qwen OCR 或智谱 GLM，请切换识别引擎。',
+      providerLabel: '识别引擎',
+      providerDsh: 'DeepSeek 模型',
+      providerQwen: 'Qwen OCR',
+      providerZhipu: '智谱 GLM',
+      providerFailed: '识别引擎切换失败。',
+      qwenKeyHint: '在阿里云百炼控制台创建 API Key，填在这里。默认模型 qwen3.5-ocr，默认地址是 DashScope 兼容接口。',
+      qwenKeyLabel: 'Qwen OCR API Key',
+      qwenKeyPlaceholder: '粘贴阿里云百炼 API Key',
+      qwenKeyReadyPlaceholder: '已配置，可粘贴新 Key 替换',
+      qwenKeyRequired: '请先填写 Qwen OCR API Key。',
+      qwenKeyFailed: 'Qwen OCR API Key 保存失败。',
+      qwenKeyReady: 'Qwen OCR API Key 已配置，可以识别。',
+      qwenNote: '当前使用阿里云百炼 Qwen OCR 识别。',
+      privacyShort: '识别时会把图片发给当前选择的识别引擎（DSH 当前模型或 Qwen OCR / GLM）。结果会保存下来，之后可以慢慢核对。',
       guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录或粘贴 ZIP 文件路径，再点“识别新增”。',
       guide2: '识别完成后自动进入工作台管理；已有识别结果时，随时点“继续核对”。',
       guide3: '按盒复核。完成任意一盒就能选个文件夹导出这一盒，全部复核完可以导出全部。',
@@ -153,8 +166,21 @@ window.__ModuleLoader__.load({
       keyNoSession: 'No DSH session is available. Open a conversation before saving the key.',
       keyFailed: 'The Zhipu API key could not be saved.',
       keyReady: 'Zhipu API key is configured. Recognition is available.',
-      dshNote: 'Recognition uses the multimodal model currently selected in DSH. No Zhipu API key is needed. To use the GLM flow, set provider to zhipu in the DSH plugin configuration.',
-      privacyShort: 'Recognition sends the images to a Zhipu GLM vision model. Results are saved for later review.',
+      dshNote: 'Recognition uses the DeepSeek multimodal model currently selected in DSH. No extra API key is needed. Switch the recognition engine to use Qwen OCR or Zhipu GLM.',
+      providerLabel: 'Recognition engine',
+      providerDsh: 'DeepSeek model',
+      providerQwen: 'Qwen OCR',
+      providerZhipu: 'Zhipu GLM',
+      providerFailed: 'Could not switch the recognition engine.',
+      qwenKeyHint: 'Create an API key in the Alibaba Cloud Model Studio console and paste it here. The default model is qwen3.5-ocr and the default endpoint is the DashScope-compatible API.',
+      qwenKeyLabel: 'Qwen OCR API key',
+      qwenKeyPlaceholder: 'Paste your Alibaba Cloud Model Studio API key',
+      qwenKeyReadyPlaceholder: 'Configured. Paste a new key to replace it',
+      qwenKeyRequired: 'Enter the Qwen OCR API key first.',
+      qwenKeyFailed: 'The Qwen OCR API key could not be saved.',
+      qwenKeyReady: 'Qwen OCR API key is configured. Recognition is available.',
+      qwenNote: 'Recognition uses Alibaba Cloud Model Studio Qwen OCR.',
+      privacyShort: 'Recognition sends the images to the selected engine (the DSH model, Qwen OCR, or GLM). Results are saved for later review.',
       guide1: 'Import label files: put new ZIPs in a folder, choose it, and press Recognize new.',
       guide2: 'After recognition the workbench opens automatically; existing results can be reopened with Continue review.',
       guide3: 'Review by box. Once any box is complete, export that box; review all rows to export everything.',
@@ -257,6 +283,8 @@ window.__ModuleLoader__.load({
 .sc-ocr-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
 .sc-ocr-steps li::marker { color: var(--dsw-alias-brand-primary); font-weight: 600; }
 .sc-ocr-dirRow { display: flex; gap: 8px; align-items: stretch; }
+.sc-ocr-providerRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-ocr-providerRow .sc-ocr-button { flex: 1 1 150px; justify-content: center; }
 .sc-ocr-control {
   box-sizing: border-box;
   flex: 1;
@@ -1240,6 +1268,9 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(false)
       const [cancelling, setCancelling] = React.useState(false)
       const [glmKey, setGlmKey] = React.useState('')
+      const [provider, setProvider] = React.useState('dsh')
+      const [providerBusy, setProviderBusy] = React.useState(false)
+      const [statusRefresh, setStatusRefresh] = React.useState(0)
       const [glmKeyStatus, setGlmKeyStatus] = React.useState('unknown')
       const [glmKeyBusy, setGlmKeyBusy] = React.useState(false)
       const [glmKeyError, setGlmKeyError] = React.useState('')
@@ -1276,15 +1307,31 @@ window.__ModuleLoader__.load({
             )
             if (cancelled || !mounted.current) return
             if (/GLM_OCR=dsh/.test(text)) {
+              setProvider('dsh')
               setGlmKeyStatus('dsh')
               setGlmKeyError('')
+            } else if (/GLM_OCR=qwen_ready/.test(text)) {
+              setProvider('qwen')
+              setGlmKeyStatus('ready')
+              setGlmKeyError('')
+            } else if (/GLM_OCR=qwen_missing/.test(text)) {
+              setProvider('qwen')
+              setGlmKeyStatus('missing')
+              setGlmKeyError('')
+            } else if (/GLM_OCR=qwen_invalid/.test(text)) {
+              setProvider('qwen')
+              setGlmKeyStatus('invalid')
+              setGlmKeyError(text.replace(/^[\s\S]*?GLM_OCR=qwen_invalid\s*/, '').trim() || tx('qwenKeyFailed'))
             } else if (/GLM_OCR=ready/.test(text)) {
+              setProvider('zhipu')
               setGlmKeyStatus('ready')
               setGlmKeyError('')
             } else if (/GLM_OCR=invalid/.test(text)) {
+              setProvider('zhipu')
               setGlmKeyStatus('invalid')
               setGlmKeyError(text.replace(/^[\s\S]*?GLM_OCR=invalid\s*/, '').trim() || tx('keyFailed'))
             } else {
+              setProvider('zhipu')
               setGlmKeyStatus('missing')
             }
           } catch (caught) {
@@ -1295,24 +1342,48 @@ window.__ModuleLoader__.load({
           }
         })()
         return () => { cancelled = true }
-      }, [activeSessionId])
+      }, [activeSessionId, statusRefresh])
+
+      async function changeProvider(next) {
+        if (providerBusy || busy || next === provider || !activeSessionId) return
+        setProviderBusy(true)
+        setGlmKeyError('')
+        try {
+          const text = await runTextFromRemote(
+            await runCommand(activeSessionId, `/sample_code_ocr_provider_set ${next}`),
+            tx('providerFailed'),
+          )
+          if (!new RegExp(`PROVIDER=${next}`).test(text)) throw new Error(tx('providerFailed'))
+          setProvider(next)
+          setGlmKey('')
+          setStatusRefresh(value => value + 1)
+        } catch (caught) {
+          setGlmKeyError(caught?.message || tx('providerFailed'))
+        } finally {
+          setProviderBusy(false)
+        }
+      }
 
       async function saveGlmKey() {
         const apiKey = glmKey.trim()
-        if (!apiKey) { setGlmKeyError(tx('keyRequired')); return }
+        const qwen = provider === 'qwen'
+        const requiredText = qwen ? tx('qwenKeyRequired') : tx('keyRequired')
+        const failureText = qwen ? tx('qwenKeyFailed') : tx('keyFailed')
+        if (!apiKey) { setGlmKeyError(requiredText); return }
         if (!activeSessionId) { setGlmKeyError(tx('keyNoSession')); return }
         setGlmKeyBusy(true)
         setGlmKeyError('')
         try {
+          const command = qwen ? 'sample_code_ocr_qwen_set' : 'sample_code_ocr_glm_set'
           const text = await runTextFromRemote(
-            await runCommand(activeSessionId, `/sample_code_ocr_glm_set ${apiKey}`),
-            tx('keyFailed'),
+            await runCommand(activeSessionId, `/${command} ${apiKey}`),
+            failureText,
           )
-          if (!/GLM_OCR=ready/.test(text)) throw new Error(tx('keyFailed'))
+          if (qwen ? !/QWEN_OCR=ready/.test(text) : !/GLM_OCR=ready/.test(text)) throw new Error(failureText)
           setGlmKey('')
           setGlmKeyStatus('ready')
         } catch (caught) {
-          setGlmKeyError(caught?.message || tx('keyFailed'))
+          setGlmKeyError(caught?.message || failureText)
         } finally {
           setGlmKeyBusy(false)
         }
@@ -1524,7 +1595,7 @@ window.__ModuleLoader__.load({
       async function handleRun(event) {
         event.preventDefault()
         if (busy) return
-        if (!keyReady) { setError(tx('keyRequired')); return }
+        if (!keyReady) { setError(provider === 'qwen' ? tx('qwenKeyRequired') : tx('keyRequired')); return }
         const directory = dirText.trim()
         if (!directory) { setError(tx('dirRequired')); return }
         await executeRecognition({ directory })
@@ -1607,6 +1678,12 @@ window.__ModuleLoader__.load({
       const percent = total > 0 ? Math.max(0, Math.min(100, Math.round(processed / total * 100))) : 0
       const counts = result?.counts
       const pending = counts ? (counts.pending ?? 0) : 0
+      const keyLabelText = provider === 'qwen' ? tx('qwenKeyLabel') : tx('keyLabel')
+      const keyPlaceholderText = provider === 'qwen'
+        ? (glmKeyStatus === 'ready' ? tx('qwenKeyReadyPlaceholder') : tx('qwenKeyPlaceholder'))
+        : (glmKeyStatus === 'ready' ? tx('keyReadyPlaceholder') : tx('keyPlaceholder'))
+      const keyHintText = provider === 'qwen' ? tx('qwenKeyHint') : tx('keyHint')
+      const keyReadyText = provider === 'qwen' ? tx('qwenKeyReady') : tx('keyReady')
 
       return h('div', { className: 'sc-ocr-page' },
         h('style', null, CSS),
@@ -1619,18 +1696,30 @@ window.__ModuleLoader__.load({
               h('li', null, tx('guide1')),
               h('li', null, tx('guide2')),
               h('li', null, tx('guide3')))),
+          h('section', { className: 'sc-ocr-card' },
+            h('span', { className: 'sc-ocr-label' }, tx('providerLabel')),
+            h('div', { className: 'sc-ocr-providerRow' },
+              [['dsh', tx('providerDsh')], ['qwen', tx('providerQwen')], ['zhipu', tx('providerZhipu')]].map(([value, label]) =>
+                h('button', {
+                  key: value,
+                  type: 'button',
+                  className: `sc-ocr-button${provider === value ? ' primary' : ''}`,
+                  'aria-pressed': provider === value,
+                  disabled: busy || providerBusy,
+                  onClick: () => { void changeProvider(value) },
+                }, label)))),
           glmKeyStatus === 'dsh'
             ? h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
               h('p', { className: 'sc-ocr-note' }, tx('dshNote')))
             : h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
-            h('label', { className: 'sc-ocr-label', htmlFor: keyInputId }, tx('keyLabel')),
+            h('label', { className: 'sc-ocr-label', htmlFor: keyInputId }, keyLabelText),
             h('div', { className: 'sc-ocr-dirRow' },
               h('input', {
                 id: keyInputId,
                 className: 'sc-ocr-control',
                 type: 'password',
                 value: glmKey,
-                placeholder: glmKeyStatus === 'ready' ? tx('keyReadyPlaceholder') : tx('keyPlaceholder'),
+                placeholder: keyPlaceholderText,
                 disabled: busy || glmKeyBusy,
                 autoComplete: 'off',
                 spellCheck: false,
@@ -1642,7 +1731,7 @@ window.__ModuleLoader__.load({
                 disabled: busy || glmKeyBusy || !glmKey.trim() || !activeSessionId,
                 onClick: () => { void saveGlmKey() },
               }, glmKeyBusy ? tx('keySaving') : tx('keySave'))),
-            h('p', { className: 'sc-ocr-note' }, glmKeyStatus === 'ready' ? tx('keyReady') : tx('keyHint')),
+            h('p', { className: 'sc-ocr-note' }, glmKeyStatus === 'ready' ? keyReadyText : keyHintText),
             glmKeyError ? h('div', { className: 'sc-ocr-error', role: 'alert' }, glmKeyError) : null),
           h('section', { className: 'sc-ocr-card' },
             h('form', { className: 'sc-ocr-actions', style: { flexDirection: 'column', alignItems: 'stretch' }, onSubmit: handleRun },
