@@ -11,7 +11,7 @@ const HEADER = [
   '压缩包', '盒子坐标', '识别编号', '候选值', '候选数', '识别状态', '识别可信度',
   '原记录编号', '记录核对', '盒名称', '格位', '样本ID', '格位序号', '录入方式',
   '图片路径', '图片宽', '图片高', '识别旋转角度(顺时针)', '识别引擎', '备注',
-  '人工处理', '人工处理时间',
+  '人工处理', '人工处理时间', '修改过',
 ]
 
 async function fixture() {
@@ -24,7 +24,7 @@ async function fixture() {
   const row = [
     'a.zip', 'Box/A1', '6732411890', '6732411890 | 9732411890', '2', '需复核', '中',
     '', '原记录为空', 'Box', 'A1', 's1', '0', '', 'photos/a.jpg', '720', '1280',
-    '0', 'provider/model', '', '', '',
+    '0', 'provider/model', '', '', '', '',
   ]
   await fsp.writeFile(mainCsv, stringifyCsv([HEADER, row]), 'utf8')
   await fsp.writeFile(path.join(jobDir, 'originals', '0001.jpg'), Buffer.from('original'))
@@ -94,11 +94,22 @@ test('workbench API exposes progress, rows, images, and autosaves a row', async 
   assert.equal(saved.ok, true)
   assert.equal(saved.row.code, '9732411890')
   assert.equal(saved.row.manual, '已修改')
+  assert.equal(saved.row.modified, true)
   assert.equal(saved.counts.modified, 1)
   assert.equal(saved.counts.pending, 0)
   const csv = await fsp.readFile(mainCsv, 'utf8')
   assert.match(csv, /9732411890/)
   assert.match(csv, /已修改/)
+  const confirmed = await (await fetch(`${server.baseUrl}/api/jobs/job1/rows/0?${query}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code: '9732411890', action: 'confirm' }),
+  })).json()
+  assert.equal(confirmed.ok, true)
+  assert.equal(confirmed.row.manual, '已确认')
+  assert.equal(confirmed.row.modified, true)
+  assert.equal(confirmed.counts.confirmed, 1)
+  assert.equal(confirmed.counts.modified, 1)
 
   const chosenDir = path.join(root, 'chosen-export')
   await fsp.mkdir(chosenDir, { recursive: true })
@@ -114,7 +125,9 @@ test('workbench API exposes progress, rows, images, and autosaves a row', async 
   assert.equal(path.dirname(exported.exportPath), chosenDir)
   const exportedCsv = await fsp.readFile(exported.exportPath, 'utf8')
   assert.match(exportedCsv, /9732411890/)
-  assert.match(exportedCsv, /已修改/)
+  assert.match(exportedCsv, /已确认/)
+  assert.match(exportedCsv, /修改过/)
+  assert.match(exportedCsv, /,是\r?\n/)
   const boxExported = await (await fetch(`${server.baseUrl}/api/jobs/job1/export?${query}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

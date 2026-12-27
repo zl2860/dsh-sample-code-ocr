@@ -32,12 +32,12 @@
     <text x="414" y="182" font-size="11" fill="#53687E">s001</text>
     <text x="470" y="182" font-size="11" fill="#1C2D40">4360601006</text>
     <rect x="676" y="170" width="66" height="18" rx="9" fill="#E7F5EF"/>
-    <text x="709" y="183" text-anchor="middle" font-size="9" fill="#1C7C59">已复核</text>
+    <text x="709" y="183" text-anchor="middle" font-size="9" fill="#1C7C59">已核查</text>
     <circle cx="400" cy="206" r="4" fill="#EE8B3A"/>
     <text x="414" y="210" font-size="11" fill="#53687E">s002</text>
     <text x="470" y="210" font-size="11" fill="#1C2D40">2300910520</text>
     <rect x="676" y="198" width="66" height="18" rx="9" fill="#FFF0DD"/>
-    <text x="709" y="211" text-anchor="middle" font-size="9" fill="#B86B00">未复核</text>
+    <text x="709" y="211" text-anchor="middle" font-size="9" fill="#B86B00">待核查</text>
     <circle cx="400" cy="234" r="4" fill="#1C8A62"/>
     <text x="414" y="238" font-size="11" fill="#53687E">s003</text>
     <text x="470" y="238" font-size="11" fill="#1C2D40">LQ2401590</text>

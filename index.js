@@ -4,9 +4,12 @@ import { fileURLToPath } from 'node:url'
 
 import z from '@deepseek-ai/schemastery'
 
-import { configureGlmOcr, resolveGlmOcrConfig, resolveRecognitionProvider, validateGlmOcrKey } from './lib/glm-ocr.mjs'
+import { configureRecognitionProvider, resolveRecognitionProvider } from './lib/provider.mjs'
 import { configureQwenOcr, resolveQwenOcrConfig, validateQwenOcrKey } from './lib/qwen-ocr.mjs'
 import { processArchives } from './lib/pipeline.mjs'
+import { parseCsvObjects } from './lib/csv.mjs'
+import { readZip } from './lib/zip.mjs'
+import { buildImageCatalog, readCategorizerMetadata } from './lib/categorizer.mjs'
 import { startWorkbenchServer } from './lib/workbench-server.mjs'
 
 export const name = 'sample-code-ocr'
@@ -224,7 +227,7 @@ function rowStatusCounts(rows) {
     else if (row['识别状态'] === '需复核') counts.needsReview++
     else if (row['识别状态'] === '未识别') counts.unrecognized++
     if (row['人工处理'] === '已确认') counts.confirmed++
-    else if (row['人工处理'] === '已修改') counts.modified++
+    if (row['修改过'] === '是' || row['人工处理'] === '已修改') counts.modified++
     if (!row['人工处理']) counts.pending++
   }
   return counts
@@ -323,18 +326,36 @@ async function runBatch(ctx, agent, args, signal, hooks = {}) {
 }
 
 export const Config = z.object({
-  provider: z.string().description('识别引擎：dsh（默认，DSH 当前 DeepSeek 多模态模型）、qwen（Qwen OCR）或 zhipu（智谱 GLM）').default('dsh'),
-  apiKey: z.string().description('智谱 API Key，仅 zhipu 模式需要').default(''),
-  model: z.string().description('仅 zhipu 模式：hybrid（默认）、glm-4.6v-flash 或 glm-ocr 文档解析').default('hybrid'),
-  baseUrl: z.string().description('智谱 API 地址，仅 zhipu 模式使用').default('https://open.bigmodel.cn/api/paas/v4'),
+  provider: z.string().description('识别引擎：dsh（默认，DSH 当前 DeepSeek 多模态模型）或 qwen（阿里云百炼 Qwen OCR）').default('dsh'),
   qwenApiKey: z.string().description('阿里云百炼 API Key，仅 qwen 模式需要').default(''),
   qwenModel: z.string().description('Qwen OCR 模型：默认 qwen3.5-ocr，也可用 qwen-vl-ocr').default('qwen3.5-ocr'),
   qwenBaseUrl: z.string().description('Qwen OCR API 地址，默认 https://dashscope.aliyuncs.com/compatible-mode/v1').default('https://dashscope.aliyuncs.com/compatible-mode/v1'),
 })
 
+/**
+ * Older versions stored a third-party provider's fields in this plugin's row.
+ * That engine is no longer supported, so remove those fields through DSH's
+ * config editor. The editor restarts the plugin; the next apply sees a clean
+ * configuration.
+ */
+function cleanupLegacyProviderFields(ctx, config) {
+  const legacyFields = ['apiKey', 'model', 'baseUrl']
+  if (!legacyFields.some(field => Object.prototype.hasOwnProperty.call(config ?? {}, field))) return
+  const entry = ctx.fiber.entry
+  const editor = ctx.get('configEditor')
+  if (entry === undefined || editor === undefined) return
+  void editor.edit(entry, current => {
+    const next = { ...current }
+    for (const field of legacyFields) delete next[field]
+    if (!['dsh', 'qwen'].includes(next.provider)) next.provider = 'dsh'
+    return next
+  }).catch(error => console.warn('[sample-code-ocr] legacy provider cleanup failed:', error?.message ?? error))
+}
+
 export function apply(ctx, config) {
-  configureGlmOcr(config)
+  configureRecognitionProvider(config)
   configureQwenOcr(config)
+  cleanupLegacyProviderFields(ctx, config)
   ctx.inject(['settings'], (child) => {
     child.effect(() => child.settings.configure({ auto: true }, ctx.fiber))
   })
@@ -346,7 +367,7 @@ export function apply(ctx, config) {
   ctx.tools.register({
     name: TOOL_NAME,
     description: '识别 Categorizer 导出的照片 ZIP 中的样本管标签编码，并按盒子坐标整理成 CSV。'
-      + '默认使用 DSH 当前选择的多模态 DeepSeek 模型识别；如果当前模型不支持图片，会在开始前报错。也可以在插件配置里把 provider 改成 qwen，使用阿里云百炼 Qwen OCR，或改成 zhipu 使用智谱 GLM 混合流程。'
+      + '默认使用 DSH 当前选择的多模态 DeepSeek 模型识别；如果当前模型不支持图片，会在开始前报错。也可以在插件配置里把 provider 改成 qwen，使用阿里云百炼 Qwen OCR。'
       + '自动裁切标签并尝试 0/90/180/270 度旋转，保留模型给出的多个候选值；数字、LQ 等字母开头均可。'
       + '默认处理当前工作目录下所有 ZIP；可用 boxes 限定盒子（例如 ["测试 1223"]）。'
       + '输出包含盒子坐标、识别编号、候选值、识别状态、原记录核对、识别方向和模型信息。'
@@ -457,7 +478,7 @@ export function apply(ctx, config) {
         lines.push(`记录核对：一致 ${value.recordChecks.consistent}，不一致 ${value.recordChecks.inconsistent}，原记录为空 ${value.recordChecks.empty}，未识别 ${value.recordChecks.unrecognized}`)
         if (value.model) lines.push(`识别模型：${value.model}`)
         if (value.usage) lines.push(`模型用量：${usageText(value.usage)}`)
-        lines.push('识别编号与候选值由智谱 GLM-OCR 给出；请重点复核“需复核”行。')
+        lines.push('识别编号与候选值由当前识别引擎给出；请重点复核“需复核”行。')
         if (value.availableBoxes.length > 0) lines.push(`包内盒子：${value.availableBoxes.join('、')}`)
         if (value.preview.length > 0) {
           const previewRows = value.preview.slice(0, 8)
@@ -521,47 +542,18 @@ export function apply(ctx, config) {
 
 
   ctx.effect(() => ctx.commands.register({
-    name: 'sample_code_ocr_glm_status',
-    description: '检查 GLM-OCR API Key 是否已配置',
+    name: 'sample_code_ocr_status',
+    description: '检查当前识别引擎状态和 Qwen OCR Key 是否已配置',
     recordInput: false,
     handler() {
-      const provider = resolveRecognitionProvider()
-      if (provider === 'dsh') return { kind: 'success', text: 'GLM_OCR=dsh' }
-      if (provider === 'qwen') {
-        const qwen = resolveQwenOcrConfig()
-        if (!qwen) return { kind: 'success', text: 'GLM_OCR=qwen_missing' }
-        const problem = validateQwenOcrKey(qwen.apiKey)
-        if (problem) return { kind: 'success', text: `GLM_OCR=qwen_invalid\n${problem}` }
-        return { kind: 'success', text: 'GLM_OCR=qwen_ready' }
-      }
-      const config = resolveGlmOcrConfig()
-      if (!config) return { kind: 'success', text: 'GLM_OCR=missing' }
-      const problem = validateGlmOcrKey(config.apiKey)
-      if (problem) return { kind: 'success', text: `GLM_OCR=invalid\n${problem}` }
-      return { kind: 'success', text: 'GLM_OCR=ready' }
+      if (resolveRecognitionProvider() === 'dsh') return { kind: 'success', text: 'RECOGNITION=dsh' }
+      const qwen = resolveQwenOcrConfig()
+      if (!qwen) return { kind: 'success', text: 'RECOGNITION=qwen_missing' }
+      const problem = validateQwenOcrKey(qwen.apiKey)
+      if (problem) return { kind: 'success', text: `RECOGNITION=qwen_invalid\n${problem}` }
+      return { kind: 'success', text: 'RECOGNITION=qwen_ready' }
     },
-  }), 'sample-code-ocr: GLM-OCR status command')
-
-  ctx.effect(() => ctx.commands.register({
-    name: 'sample_code_ocr_glm_set',
-    description: '保存 GLM-OCR API Key 到 DSH 插件配置',
-    recordInput: false,
-    async handler(invocation) {
-      const apiKey = invocation.rawInput.trim()
-      if (apiKey === '') return { kind: 'error', text: '缺少 GLM-OCR API Key' }
-      const keyProblem = validateGlmOcrKey(apiKey)
-      if (keyProblem) return { kind: 'error', text: keyProblem }
-      const entry = ctx.fiber.entry
-      const editor = ctx.get('configEditor')
-      if (!entry || !editor) return { kind: 'error', text: '当前 DSH profile 不支持保存插件配置' }
-      try {
-        await editor.edit(entry, current => ({ ...current, apiKey }))
-      } catch (error) {
-        return { kind: 'error', text: `GLM-OCR API Key 保存失败：${error.message}` }
-      }
-      return { kind: 'success', text: 'GLM_OCR=ready' }
-    },
-  }), 'sample-code-ocr: GLM-OCR key command')
+  }), 'sample-code-ocr: recognition status command')
 
   ctx.effect(() => ctx.commands.register({
     name: 'sample_code_ocr_qwen_set',
@@ -586,12 +578,12 @@ export function apply(ctx, config) {
 
   ctx.effect(() => ctx.commands.register({
     name: 'sample_code_ocr_provider_set',
-    description: '切换识别引擎：dsh、qwen 或 zhipu',
+    description: '切换识别引擎：dsh 或 qwen',
     recordInput: false,
     async handler(invocation) {
       const provider = invocation.rawInput.trim().toLowerCase()
-      if (!['dsh', 'qwen', 'zhipu'].includes(provider)) {
-        return { kind: 'error', text: '识别引擎只能是 dsh、qwen 或 zhipu' }
+      if (!['dsh', 'qwen'].includes(provider)) {
+        return { kind: 'error', text: '识别引擎只能是 dsh 或 qwen' }
       }
       const entry = ctx.fiber.entry
       const editor = ctx.get('configEditor')
@@ -604,6 +596,98 @@ export function apply(ctx, config) {
       return { kind: 'success', text: `PROVIDER=${provider}` }
     },
   }), 'sample-code-ocr: provider command')
+
+  ctx.effect(() => ctx.commands.register({
+    name: 'sample_code_ocr_list_archives',
+    description: '列出目录中符合复查要求的 Categorizer ZIP，并检测已核查状态',
+    recordInput: false,
+    async handler(invocation) {
+      try {
+        const raw = invocation.rawInput.trim()
+        let input = raw
+        if (raw.startsWith('{')) {
+          let parsed
+          try {
+            parsed = JSON.parse(raw)
+          } catch (error) {
+            return { kind: 'error', text: `参数不是有效 JSON：${error.message}` }
+          }
+          input = typeof parsed?.path === 'string' ? parsed.path.trim() : ''
+        }
+        if (input === '') return { kind: 'error', text: '缺少目录或 ZIP 路径' }
+        const cwd = invocation.agent ? await ctx.workingDirectory.ensure(invocation.agent, invocation.signal) : process.cwd()
+        const target = path.resolve(cwd, input)
+        const type = await pathType(target)
+        if (type === 'missing') return { kind: 'error', text: `找不到路径：${input}` }
+        if (type === 'file' && !target.toLowerCase().endsWith('.zip')) {
+          return { kind: 'error', text: '请输入目录或 ZIP 文件' }
+        }
+        const workspace = type === 'dir' ? target : path.dirname(target)
+        const archivePaths = []
+        const warnings = []
+        if (type === 'dir') await collectZips(target, 0, archivePaths, warnings)
+        else archivePaths.push(target)
+        const libraryPath = path.join(workspace, '样本编码识别结果', '工作台', 'library', '样本库.csv')
+        let libraryRows = []
+        try {
+          libraryRows = parseCsvObjects(await fsp.readFile(libraryPath, 'utf8'))
+        } catch {
+          libraryRows = []
+        }
+        const reviewedIds = new Set()
+        const modifiedIds = new Set()
+        for (const row of libraryRows) {
+          const id = String(row['样本ID'] ?? '').trim()
+          if (id === '') continue
+          if (row['人工处理']) reviewedIds.add(id)
+          if (row['修改过'] === '是' || row['人工处理'] === '已修改') modifiedIds.add(id)
+        }
+        const archives = []
+        for (const archivePath of archivePaths) {
+          try {
+            const buffer = await fsp.readFile(archivePath)
+            const entries = readZip(buffer)
+            const metadata = readCategorizerMetadata(buffer, entries)
+            const catalog = buildImageCatalog({
+              buffer,
+              entries,
+              manifest: metadata.manifest,
+              records: metadata.records,
+              samplesCsv: metadata.samplesCsv,
+              boxesFilter: [],
+              includeHistory: false,
+            })
+            if (catalog.images.length === 0) continue
+            const sampleIds = [...new Set(catalog.images.map(image => image.sampleId).filter(Boolean))]
+            const reviewed = sampleIds.filter(id => reviewedIds.has(id)).length
+            const modified = sampleIds.filter(id => modifiedIds.has(id)).length
+            const status = reviewed === sampleIds.length && sampleIds.length > 0
+              ? 'reviewed'
+              : (reviewed > 0 ? 'partial' : 'new')
+            archives.push({
+              name: path.basename(archivePath),
+              path: archivePath,
+              images: catalog.images.length,
+              boxes: [...new Set(catalog.images.map(image => image.boxName).filter(Boolean))],
+              reviewed,
+              modified,
+              status,
+              alreadyReviewed: status === 'reviewed',
+            })
+          } catch {
+            // Non-Categorizer ZIPs and older plugin archives are not eligible.
+          }
+        }
+        archives.sort((left, right) => left.name.localeCompare(right.name, 'zh-Hans-CN', { numeric: true }))
+        return {
+          kind: 'success',
+          text: JSON.stringify({ ok: true, workspace, library: libraryPath, archives, warnings }),
+        }
+      } catch (error) {
+        return { kind: 'error', text: `扫描压缩包失败：${error.message}` }
+      }
+    },
+  }), 'sample-code-ocr: list archives')
 
   ctx.effect(() => ctx.commands.register({
     name: TOOL_NAME,

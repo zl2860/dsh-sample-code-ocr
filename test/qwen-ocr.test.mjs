@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 
 import { callQwenOcr, configureQwenOcr, resolveQwenOcrConfig, validateQwenOcrKey } from '../lib/qwen-ocr.mjs'
-import { configureGlmOcr } from '../lib/glm-ocr.mjs'
+import { configureRecognitionProvider } from '../lib/provider.mjs'
 import { resolveVisionTarget } from '../lib/model.mjs'
 
 test('Qwen OCR config defaults to qwen3.5-ocr and keeps a custom model', () => {
@@ -69,7 +69,7 @@ test('a Qwen key with Chinese text is rejected before fetch', async () => {
 })
 
 test('qwen provider uses the Qwen OCR target without a DSH model', async () => {
-  configureGlmOcr({ provider: 'qwen' })
+  configureRecognitionProvider({ provider: 'qwen' })
   configureQwenOcr({ qwenApiKey: 'sk-test-1234567890' })
   const target = await resolveVisionTarget()
   assert.equal(target.provider, 'qwen')

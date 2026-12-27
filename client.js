@@ -37,6 +37,19 @@ window.__ModuleLoader__.load({
       directoryLabel: '压缩包目录或 ZIP 文件',
       directoryPlaceholder: '选择 ZIP 所在目录，或直接粘贴 ZIP 文件路径',
       chooseDirectory: '选择目录',
+      archivesLabel: '符合复查要求的压缩包',
+      archivesScanning: '正在扫描压缩包…',
+      archivesEmpty: '这个目录里没有符合条件的 Categorizer ZIP。',
+      archivesError: '扫描压缩包失败。',
+      archivesSelectAll: '全选',
+      archivesSelected: '已选 {count} 个',
+      archivesImages: '{count} 张图',
+      archivesReviewed: '已核查',
+      archivesPartial: '部分核查',
+      archivesNew: '未核查',
+      archivesModified: '有修改',
+      archivesNeedOne: '请至少勾选一个压缩包。',
+      archivesHelp: '已核查的压缩包会标出来，默认不勾选；需要重跑可以手动勾选。',
       start: '识别新增',
       busy: '识别中…',
       cancel: '取消',
@@ -46,27 +59,19 @@ window.__ModuleLoader__.load({
       prep: '准备中…',
       recognizing: '识别中…',
       current: '当前',
-      pending: '张未复核',
+      pending: '张待核查',
       images: '张图片',
       done: '完成',
       warnings: '提示',
       workbench: '打开工作台',
       lastWorkbench: '继续核对',
-      keyHint: '先在这里填写智谱 API Key，或到 DSH 左侧“插件”页的“样本编码识别”配置里填写。默认流程是 glm-4.6v-flash 定位标签，再用 GLM-OCR 读取。',
-      keyLabel: '智谱 API Key',
-      keyPlaceholder: '粘贴智谱 API Key',
-      keyReadyPlaceholder: '已配置，可粘贴新 Key 替换',
       keySave: '保存 Key',
       keySaving: '保存中…',
-      keyRequired: '请先填写智谱 API Key。',
       keyNoSession: '当前没有可用的 DSH 会话，请先打开一个对话再保存 Key。',
-      keyFailed: '智谱 API Key 保存失败。',
-      keyReady: '智谱 API Key 已配置，可以识别。',
-      dshNote: '当前使用 DSH 当前选择的 DeepSeek 多模态模型识别，不需要额外 API Key。要使用 Qwen OCR 或智谱 GLM，请切换识别引擎。',
+      dshNote: '当前使用 DSH 当前选择的 DeepSeek 多模态模型识别，不需要额外 API Key。要使用 Qwen OCR，请切换识别引擎。',
       providerLabel: '识别引擎',
       providerDsh: 'DeepSeek 模型',
       providerQwen: 'Qwen OCR',
-      providerZhipu: '智谱 GLM',
       providerFailed: '识别引擎切换失败。',
       qwenKeyHint: '在阿里云百炼控制台创建 API Key，填在这里。默认模型 qwen3.5-ocr，默认地址是 DashScope 兼容接口。',
       qwenKeyLabel: 'Qwen OCR API Key',
@@ -76,7 +81,7 @@ window.__ModuleLoader__.load({
       qwenKeyFailed: 'Qwen OCR API Key 保存失败。',
       qwenKeyReady: 'Qwen OCR API Key 已配置，可以识别。',
       qwenNote: '当前使用阿里云百炼 Qwen OCR 识别。',
-      privacyShort: '识别时会把图片发给当前选择的识别引擎（DSH 当前模型或 Qwen OCR / GLM）。结果会保存下来，之后可以慢慢核对。',
+      privacyShort: '识别时会把图片发给当前选择的识别引擎（DSH 当前模型或 Qwen OCR）。结果会保存下来，之后可以慢慢核对。',
       guide1: '导入待识别标签文件：把新增 ZIP 放进目录，选目录或粘贴 ZIP 文件路径，再点“识别新增”。',
       guide2: '识别完成后自动进入工作台管理；已有识别结果时，随时点“继续核对”。',
       guide3: '按盒复核。完成任意一盒就能选个文件夹导出这一盒，全部复核完可以导出全部。',
@@ -90,10 +95,10 @@ window.__ModuleLoader__.load({
       wbBack: '返回',
       wbLoading: '正在加载…',
       wbLoadFailed: '工作台没加载出来，稍后再试。',
-      wbReviewed: '已复核',
-      wbPending: '未复核',
+      wbReviewed: '已核查',
+      wbPending: '待核查',
       wbAll: '全部',
-      wbUnreviewed: '未复核',
+      wbUnreviewed: '待核查',
       wbNeedsReview: '需复核',
       wbUnrecognized: '未识别',
       wbModified: '已修改',
@@ -128,7 +133,7 @@ window.__ModuleLoader__.load({
       wbRetry: '重试没保存上的修改',
       wbExport: '选择文件夹并导出',
       wbExporting: '导出中…',
-      wbExportHint: '选个文件夹，导出已复核的 CSV',
+      wbExportHint: '选个文件夹，导出已核查的 CSV',
       wbExportBlocked: '还有记录没复核完',
       wbExported: '已导出到：',
       wbExportFailed: '导出没成功。',
@@ -141,6 +146,19 @@ window.__ModuleLoader__.load({
       directoryLabel: 'ZIP folder or file',
       directoryPlaceholder: 'Choose the ZIP folder, or paste a ZIP file path',
       chooseDirectory: 'Choose folder',
+      archivesLabel: 'ZIPs eligible for review',
+      archivesScanning: 'Scanning ZIPs…',
+      archivesEmpty: 'No eligible Categorizer ZIP was found in this folder.',
+      archivesError: 'Could not scan the ZIPs.',
+      archivesSelectAll: 'Select all',
+      archivesSelected: '{count} selected',
+      archivesImages: '{count} images',
+      archivesReviewed: 'Checked',
+      archivesPartial: 'Partially checked',
+      archivesNew: 'Not checked',
+      archivesModified: 'Edited',
+      archivesNeedOne: 'Select at least one ZIP.',
+      archivesHelp: 'Checked ZIPs are marked and left unchecked by default. Select one to run it again.',
       start: 'Recognize new',
       busy: 'Recognizing…',
       cancel: 'Cancel',
@@ -150,27 +168,19 @@ window.__ModuleLoader__.load({
       prep: 'Preparing…',
       recognizing: 'Recognizing…',
       current: 'Current',
-      pending: 'unreviewed',
+      pending: 'to check',
       images: 'images',
       done: 'Done',
       warnings: 'Warnings',
       workbench: 'Open workbench',
       lastWorkbench: 'Continue review',
-      keyHint: 'Enter the Zhipu API key here, or in the Sample Code OCR configuration under Plugins in DSH. The default flow uses glm-4.6v-flash to locate the label, then GLM-OCR to read it.',
-      keyLabel: 'Zhipu API key',
-      keyPlaceholder: 'Paste your Zhipu API key',
-      keyReadyPlaceholder: 'Configured. Paste a new key to replace it',
       keySave: 'Save key',
       keySaving: 'Saving…',
-      keyRequired: 'Enter the Zhipu API key first.',
       keyNoSession: 'No DSH session is available. Open a conversation before saving the key.',
-      keyFailed: 'The Zhipu API key could not be saved.',
-      keyReady: 'Zhipu API key is configured. Recognition is available.',
-      dshNote: 'Recognition uses the DeepSeek multimodal model currently selected in DSH. No extra API key is needed. Switch the recognition engine to use Qwen OCR or Zhipu GLM.',
+      dshNote: 'Recognition uses the DeepSeek multimodal model currently selected in DSH. No extra API key is needed. Switch the recognition engine to use Qwen OCR.',
       providerLabel: 'Recognition engine',
       providerDsh: 'DeepSeek model',
       providerQwen: 'Qwen OCR',
-      providerZhipu: 'Zhipu GLM',
       providerFailed: 'Could not switch the recognition engine.',
       qwenKeyHint: 'Create an API key in the Alibaba Cloud Model Studio console and paste it here. The default model is qwen3.5-ocr and the default endpoint is the DashScope-compatible API.',
       qwenKeyLabel: 'Qwen OCR API key',
@@ -180,7 +190,7 @@ window.__ModuleLoader__.load({
       qwenKeyFailed: 'The Qwen OCR API key could not be saved.',
       qwenKeyReady: 'Qwen OCR API key is configured. Recognition is available.',
       qwenNote: 'Recognition uses Alibaba Cloud Model Studio Qwen OCR.',
-      privacyShort: 'Recognition sends the images to the selected engine (the DSH model, Qwen OCR, or GLM). Results are saved for later review.',
+      privacyShort: 'Recognition sends the images to the selected engine (the DSH model or Qwen OCR). Results are saved for later review.',
       guide1: 'Import label files: put new ZIPs in a folder, choose it, and press Recognize new.',
       guide2: 'After recognition the workbench opens automatically; existing results can be reopened with Continue review.',
       guide3: 'Review by box. Once any box is complete, export that box; review all rows to export everything.',
@@ -194,10 +204,10 @@ window.__ModuleLoader__.load({
       wbBack: 'Back',
       wbLoading: 'Loading…',
       wbLoadFailed: 'The workbench did not load. Try again shortly.',
-      wbReviewed: 'Reviewed',
-      wbPending: 'Unreviewed',
+      wbReviewed: 'Checked',
+      wbPending: 'To check',
       wbAll: 'All',
-      wbUnreviewed: 'Unreviewed',
+      wbUnreviewed: 'To check',
       wbNeedsReview: 'Needs review',
       wbUnrecognized: 'Unrecognized',
       wbModified: 'Modified',
@@ -232,7 +242,7 @@ window.__ModuleLoader__.load({
       wbRetry: 'Retry unsaved changes',
       wbExport: 'Choose folder and export',
       wbExporting: 'Exporting…',
-      wbExportHint: 'Choose a folder and write the reviewed CSV',
+      wbExportHint: 'Choose a folder and write the checked CSV',
       wbExportBlocked: 'Some records are still unreviewed',
       wbExported: 'Saved to: ',
       wbExportFailed: 'Export did not complete.',
@@ -285,6 +295,30 @@ window.__ModuleLoader__.load({
 .sc-ocr-dirRow { display: flex; gap: 8px; align-items: stretch; }
 .sc-ocr-providerRow { display: flex; flex-wrap: wrap; gap: 8px; }
 .sc-ocr-providerRow .sc-ocr-button { flex: 1 1 150px; justify-content: center; }
+.sc-ocr-archiveBox { border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; overflow: hidden; background: var(--dsw-alias-bg-layer-2); }
+.sc-ocr-archiveHead { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.sc-ocr-archiveTitle { font-size: 12px; font-weight: 600; }
+.sc-ocr-archiveCount { margin-left: auto; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.sc-ocr-archiveToolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); }
+.sc-ocr-archiveAll { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.sc-ocr-archiveAll input { margin: 0; }
+.sc-ocr-archiveHint { font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.sc-ocr-archiveList { max-height: 220px; overflow: auto; }
+.sc-ocr-archiveRow { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); cursor: pointer; }
+.sc-ocr-archiveRow:last-child { border-bottom: 0; }
+.sc-ocr-archiveRow:hover { background: var(--dsw-alias-bg-base); }
+.sc-ocr-archiveRow[data-selected="true"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent); }
+.sc-ocr-archiveRow input[type=checkbox] { flex: none; margin: 0; }
+.sc-ocr-archiveIcon { flex: none; padding: 1px 5px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px; font-size: 10px; font-weight: 700; color: var(--dsw-alias-label-secondary); }
+.sc-ocr-archiveName { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.sc-ocr-archiveMeta { flex: none; font-size: 11px; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+.sc-ocr-archiveBadges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.sc-ocr-fileBadge { display: inline-flex; padding: 1px 6px; border-radius: 999px; font-size: 10px; line-height: 16px; }
+.sc-ocr-fileBadge.reviewed { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); }
+.sc-ocr-fileBadge.partial { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent); }
+.sc-ocr-fileBadge.new { color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2); }
+.sc-ocr-fileBadge.modified { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 18%, transparent); }
+.sc-ocr-archiveEmpty { padding: 14px 12px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
 .sc-ocr-control {
   box-sizing: border-box;
   flex: 1;
@@ -476,6 +510,13 @@ window.__ModuleLoader__.load({
 .sc-wb-badge.warn { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent); }
 .sc-wb-badge.danger { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); }
 .sc-wb-badge.manual { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); }
+.sc-wb-badge.reviewed { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); }
+.sc-wb-badge.pending { color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2); }
+.sc-wb-badge.confirmed { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 16%, transparent); }
+.sc-wb-badge.modified { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 18%, transparent); }
+.sc-wb-badge.confidence-high { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent); }
+.sc-wb-badge.confidence-mid { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, transparent); }
+.sc-wb-badge.confidence-low { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent); }
 .sc-wb-review { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .sc-wb-review > .sc-wb-visual { flex: 1 1 0; min-height: 0; }
 .sc-wb-review > .sc-wb-detail { flex: 0 0 auto; max-height: 38%; }
@@ -904,9 +945,10 @@ window.__ModuleLoader__.load({
       const visibleRows = rows.filter(row => {
         if (boxFilter !== 'all' && row.boxName !== boxFilter) return false
         if (filter === 'unreviewed') return !row.manual
+        if (filter === 'reviewed') return Boolean(row.manual)
         if (filter === 'needsReview') return row.status === '需复核' || row.status === '未识别'
         if (filter === 'unrecognized') return row.status === '未识别'
-        if (filter === 'modified') return row.manual === '已修改'
+        if (filter === 'modified') return Boolean(row.modified) || row.manual === '已修改'
         if (filter === 'confirmed') return row.manual === '已确认'
         return true
       })
@@ -914,11 +956,34 @@ window.__ModuleLoader__.load({
       const filterOptions = [
         ['all', tx('wbAll')],
         ['unreviewed', tx('wbUnreviewed')],
+        ['reviewed', tx('wbReviewed')],
         ['needsReview', tx('wbNeedsReview')],
         ['unrecognized', tx('wbUnrecognized')],
         ['modified', tx('wbModified')],
         ['confirmed', tx('wbConfirmed')],
       ]
+
+      const statusClass = value => value === '已识别' ? 'ok' : value === '未识别' ? 'danger' : 'warn'
+      const confidenceClass = value => {
+        const text = String(value ?? '').toLowerCase()
+        if (text === '高' || text === 'high') return 'confidence-high'
+        if (text === '中' || text === 'medium') return 'confidence-mid'
+        if (text === '低' || text === 'low') return 'confidence-low'
+        return ''
+      }
+      const reviewBadges = row => {
+        const badges = []
+        if (row.manual) {
+          badges.push(h('span', { key: 'reviewed', className: 'sc-wb-badge reviewed' }, tx('wbReviewed')))
+          if (row.manual === '已确认') badges.push(h('span', { key: 'confirmed', className: 'sc-wb-badge confirmed' }, tx('wbConfirmed')))
+          if (row.modified || row.manual === '已修改') badges.push(h('span', { key: 'modified', className: 'sc-wb-badge modified' }, tx('wbModified')))
+        } else {
+          badges.push(h('span', { key: 'pending', className: 'sc-wb-badge pending' }, tx('wbPending')))
+        }
+        if (row.status) badges.push(h('span', { key: 'status', className: `sc-wb-badge ${statusClass(row.status)}` }, row.status))
+        if (row.confidence) badges.push(h('span', { key: 'confidence', className: `sc-wb-badge ${confidenceClass(row.confidence)}` }, `${tx('wbConfidence')} ${row.confidence}`))
+        return badges
+      }
 
       function selectNext(index) {
         const currentRows = visibleRows
@@ -1090,9 +1155,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'sc-wb-itemTop' },
               h('span', { className: 'sc-wb-boxBadge' }, row.boxName || tx('wbNoBox')),
               h('span', { className: 'sc-wb-coord' }, row.slot || ''),
-              row.manual
-                ? h('span', { className: `sc-wb-badge ${row.manual === '已确认' ? 'ok' : 'manual'}` }, row.manual)
-                : h('span', { className: `sc-wb-badge ${row.status === '已识别' ? 'ok' : row.status === '未识别' ? 'danger' : 'warn'}` }, row.status || tx('wbUnrecognized'))),
+              ...reviewBadges(row)),
             h('span', { className: 'sc-wb-itemCode' }, row.code || tx('wbUnrecognized'))))))
 
       let reviewContent = null
@@ -1172,9 +1235,7 @@ window.__ModuleLoader__.load({
         const metaText = metaParts.join('；')
         detail = h('div', { className: 'sc-wb-detail' },
           h('div', { className: 'sc-wb-detailBadges' },
-            h('span', { className: `sc-wb-badge ${current.status === '已识别' ? 'ok' : current.status === '未识别' ? 'danger' : 'warn'}` }, current.status || tx('wbUnrecognized')),
-            current.manual ? h('span', { className: 'sc-wb-badge manual' }, current.manual) : null,
-            current.confidence ? h('span', { className: 'sc-wb-badge' }, `${tx('wbConfidence')} ${current.confidence}`) : null,
+            ...reviewBadges(current),
             save.errors.includes(current.index) ? h('span', { className: 'sc-wb-badge danger' }, tx('wbSaveFailed')) : null),
           h('label', { className: 'sc-ocr-label', htmlFor: 'sc-wb-code' }, tx('wbCode')),
           h('input', {
@@ -1267,13 +1328,13 @@ window.__ModuleLoader__.load({
       const [dirText, setDirText] = React.useState(() => loadJson(LAST_DIR_KEY)?.path ?? '')
       const [busy, setBusy] = React.useState(false)
       const [cancelling, setCancelling] = React.useState(false)
-      const [glmKey, setGlmKey] = React.useState('')
+      const [keyInput, setKeyInput] = React.useState('')
       const [provider, setProvider] = React.useState('dsh')
       const [providerBusy, setProviderBusy] = React.useState(false)
       const [statusRefresh, setStatusRefresh] = React.useState(0)
-      const [glmKeyStatus, setGlmKeyStatus] = React.useState('unknown')
-      const [glmKeyBusy, setGlmKeyBusy] = React.useState(false)
-      const [glmKeyError, setGlmKeyError] = React.useState('')
+      const [keyStatus, setKeyStatus] = React.useState('unknown')
+      const [keyBusy, setKeyBusy] = React.useState(false)
+      const [keyError, setKeyError] = React.useState('')
       const [error, setError] = React.useState('')
       const [progress, setProgress] = React.useState(null)
       const [result, setResult] = React.useState(null)
@@ -1285,59 +1346,56 @@ window.__ModuleLoader__.load({
       const [view, setView] = React.useState('setup')
       const [workbenchTarget, setWorkbenchTarget] = React.useState(null)
       const [lastRun, setLastRun] = React.useState(() => loadJson(LAST_RUN_KEY))
+      const [archives, setArchives] = React.useState([])
+      const [selectedArchives, setSelectedArchives] = React.useState([])
+      const [archiveLoading, setArchiveLoading] = React.useState(false)
+      const [archiveError, setArchiveError] = React.useState('')
+      const [archiveScannedPath, setArchiveScannedPath] = React.useState('')
       const mounted = React.useRef(true)
       const baseId = React.useId()
       const dirInputId = `${baseId}-directory`
-      const keyInputId = `${baseId}-glm-key`
+      const keyInputId = `${baseId}-api-key`
 
       React.useEffect(() => () => { mounted.current = false }, [])
       React.useEffect(() => {
         if (!activeSessionId) {
-          setGlmKeyStatus('unknown')
+          setKeyStatus('unknown')
           return undefined
         }
         let cancelled = false
-        setGlmKeyStatus('checking')
-        setGlmKeyError('')
+        setKeyStatus('checking')
+        setKeyError('')
         void (async () => {
           try {
             const text = await runTextFromRemote(
-              await runCommand(activeSessionId, '/sample_code_ocr_glm_status'),
+              await runCommand(activeSessionId, '/sample_code_ocr_status'),
               tx('keyFailed'),
             )
             if (cancelled || !mounted.current) return
-            if (/GLM_OCR=dsh/.test(text)) {
+            if (/RECOGNITION=dsh/.test(text)) {
               setProvider('dsh')
-              setGlmKeyStatus('dsh')
-              setGlmKeyError('')
-            } else if (/GLM_OCR=qwen_ready/.test(text)) {
+              setKeyStatus('dsh')
+              setKeyError('')
+            } else if (/RECOGNITION=qwen_ready/.test(text)) {
               setProvider('qwen')
-              setGlmKeyStatus('ready')
-              setGlmKeyError('')
-            } else if (/GLM_OCR=qwen_missing/.test(text)) {
+              setKeyStatus('ready')
+              setKeyError('')
+            } else if (/RECOGNITION=qwen_missing/.test(text)) {
               setProvider('qwen')
-              setGlmKeyStatus('missing')
-              setGlmKeyError('')
-            } else if (/GLM_OCR=qwen_invalid/.test(text)) {
+              setKeyStatus('missing')
+              setKeyError('')
+            } else if (/RECOGNITION=qwen_invalid/.test(text)) {
               setProvider('qwen')
-              setGlmKeyStatus('invalid')
-              setGlmKeyError(text.replace(/^[\s\S]*?GLM_OCR=qwen_invalid\s*/, '').trim() || tx('qwenKeyFailed'))
-            } else if (/GLM_OCR=ready/.test(text)) {
-              setProvider('zhipu')
-              setGlmKeyStatus('ready')
-              setGlmKeyError('')
-            } else if (/GLM_OCR=invalid/.test(text)) {
-              setProvider('zhipu')
-              setGlmKeyStatus('invalid')
-              setGlmKeyError(text.replace(/^[\s\S]*?GLM_OCR=invalid\s*/, '').trim() || tx('keyFailed'))
+              setKeyStatus('invalid')
+              setKeyError(text.replace(/^[\s\S]*?RECOGNITION=qwen_invalid\s*/, '').trim() || tx('qwenKeyFailed'))
             } else {
-              setProvider('zhipu')
-              setGlmKeyStatus('missing')
+              setProvider('qwen')
+              setKeyStatus('missing')
             }
           } catch (caught) {
             if (!cancelled && mounted.current) {
-              setGlmKeyStatus('unknown')
-              setGlmKeyError(caught?.message || '')
+              setKeyStatus('unknown')
+              setKeyError(caught?.message || '')
             }
           }
         })()
@@ -1347,7 +1405,7 @@ window.__ModuleLoader__.load({
       async function changeProvider(next) {
         if (providerBusy || busy || next === provider || !activeSessionId) return
         setProviderBusy(true)
-        setGlmKeyError('')
+        setKeyError('')
         try {
           const text = await runTextFromRemote(
             await runCommand(activeSessionId, `/sample_code_ocr_provider_set ${next}`),
@@ -1355,37 +1413,34 @@ window.__ModuleLoader__.load({
           )
           if (!new RegExp(`PROVIDER=${next}`).test(text)) throw new Error(tx('providerFailed'))
           setProvider(next)
-          setGlmKey('')
+          setKeyInput('')
           setStatusRefresh(value => value + 1)
         } catch (caught) {
-          setGlmKeyError(caught?.message || tx('providerFailed'))
+          setKeyError(caught?.message || tx('providerFailed'))
         } finally {
           setProviderBusy(false)
         }
       }
 
-      async function saveGlmKey() {
-        const apiKey = glmKey.trim()
-        const qwen = provider === 'qwen'
-        const requiredText = qwen ? tx('qwenKeyRequired') : tx('keyRequired')
-        const failureText = qwen ? tx('qwenKeyFailed') : tx('keyFailed')
-        if (!apiKey) { setGlmKeyError(requiredText); return }
-        if (!activeSessionId) { setGlmKeyError(tx('keyNoSession')); return }
-        setGlmKeyBusy(true)
-        setGlmKeyError('')
+      async function saveKey() {
+        const apiKey = keyInput.trim()
+        const failureText = tx('qwenKeyFailed')
+        if (!apiKey) { setKeyError(tx('qwenKeyRequired')); return }
+        if (!activeSessionId) { setKeyError(tx('keyNoSession')); return }
+        setKeyBusy(true)
+        setKeyError('')
         try {
-          const command = qwen ? 'sample_code_ocr_qwen_set' : 'sample_code_ocr_glm_set'
           const text = await runTextFromRemote(
-            await runCommand(activeSessionId, `/${command} ${apiKey}`),
+            await runCommand(activeSessionId, `/sample_code_ocr_qwen_set ${apiKey}`),
             failureText,
           )
-          if (qwen ? !/QWEN_OCR=ready/.test(text) : !/GLM_OCR=ready/.test(text)) throw new Error(failureText)
-          setGlmKey('')
-          setGlmKeyStatus('ready')
+          if (!/QWEN_OCR=ready/.test(text)) throw new Error(failureText)
+          setKeyInput('')
+          setKeyStatus('ready')
         } catch (caught) {
-          setGlmKeyError(caught?.message || failureText)
+          setKeyError(caught?.message || failureText)
         } finally {
-          setGlmKeyBusy(false)
+          setKeyBusy(false)
         }
       }
       React.useEffect(() => {
@@ -1490,6 +1545,60 @@ window.__ModuleLoader__.load({
         return () => { stopped = true; clearInterval(timer) }
       }, [busy, base, token, runId])
 
+      React.useEffect(() => {
+        const target = dirText.trim()
+        if (view !== 'setup' || target === '' || !activeSessionId) {
+          setArchives([])
+          setSelectedArchives([])
+          setArchiveLoading(false)
+          setArchiveError('')
+          setArchiveScannedPath('')
+          return undefined
+        }
+        let cancelled = false
+        setArchiveLoading(true)
+        setArchiveError('')
+        const timer = setTimeout(async () => {
+          try {
+            const text = await runTextFromRemote(
+              await runCommand(activeSessionId, `/sample_code_ocr_list_archives ${JSON.stringify({ path: target })}`),
+              tx('archivesError'),
+            )
+            if (cancelled || !mounted.current) return
+            const first = text.indexOf('{')
+            const last = text.lastIndexOf('}')
+            const parsed = first >= 0 && last > first ? JSON.parse(text.slice(first, last + 1)) : undefined
+            if (!parsed || !Array.isArray(parsed.archives)) throw new Error(tx('archivesError'))
+            const list = parsed.archives.filter(item => item && typeof item.path === 'string')
+            setArchives(list)
+            setSelectedArchives(list.filter(item => item.status !== 'reviewed').map(item => item.path))
+            setArchiveScannedPath(target)
+          } catch (caught) {
+            if (!cancelled && mounted.current) {
+              setArchives([])
+              setSelectedArchives([])
+              setArchiveError(caught?.message || tx('archivesError'))
+            }
+          } finally {
+            if (!cancelled && mounted.current) setArchiveLoading(false)
+          }
+        }, 350)
+        return () => {
+          cancelled = true
+          clearTimeout(timer)
+        }
+      }, [activeSessionId, dirText, view])
+
+      function toggleArchive(path, checked) {
+        setSelectedArchives(previous => checked
+          ? [...new Set([...previous, path])]
+          : previous.filter(item => item !== path))
+      }
+
+      function toggleAllArchives(checked) {
+        setSelectedArchives(checked ? archives.map(item => item.path) : [])
+      }
+
       async function chooseDirectory() {
         if (busy) return
         try {
@@ -1504,7 +1613,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      async function executeRecognition({ directory, resumeRun }) {
+      async function executeRecognition({ directory, resumeRun, archiveSelection }) {
         if (busy) return
         setBusy(true)
         setCancelling(false)
@@ -1529,9 +1638,12 @@ window.__ModuleLoader__.load({
           )
           const info = readInfo(infoText, tx('infoFailed'))
           const nextRunId = resumeRun?.runId || newRunId()
+          const chosenArchives = Array.isArray(archiveSelection) && archiveSelection.length > 0
+            ? archiveSelection
+            : [zipInput ? selectedDirectory : workspace.path]
           const options = resumeRun?.options
             ? { ...resumeRun.options, runId: nextRunId }
-            : { archives: [zipInput ? selectedDirectory : workspace.path], details: true, runId: nextRunId, library: true }
+            : { archives: chosenArchives, details: true, runId: nextRunId, library: true }
           runState = {
             runId: nextRunId,
             dir: workspace.path,
@@ -1590,15 +1702,16 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const keyReady = glmKeyStatus === 'ready' || glmKeyStatus === 'dsh'
+      const keyReady = keyStatus === 'ready' || keyStatus === 'dsh'
 
       async function handleRun(event) {
         event.preventDefault()
         if (busy) return
-        if (!keyReady) { setError(provider === 'qwen' ? tx('qwenKeyRequired') : tx('keyRequired')); return }
+        if (!keyReady) { setError(tx('qwenKeyRequired')); return }
         const directory = dirText.trim()
         if (!directory) { setError(tx('dirRequired')); return }
-        await executeRecognition({ directory })
+        if (selectedArchives.length === 0) { setError(tx('archivesNeedOne')); return }
+        await executeRecognition({ directory, archiveSelection: selectedArchives })
       }
 
       async function handleResume() {
@@ -1678,12 +1791,7 @@ window.__ModuleLoader__.load({
       const percent = total > 0 ? Math.max(0, Math.min(100, Math.round(processed / total * 100))) : 0
       const counts = result?.counts
       const pending = counts ? (counts.pending ?? 0) : 0
-      const keyLabelText = provider === 'qwen' ? tx('qwenKeyLabel') : tx('keyLabel')
-      const keyPlaceholderText = provider === 'qwen'
-        ? (glmKeyStatus === 'ready' ? tx('qwenKeyReadyPlaceholder') : tx('qwenKeyPlaceholder'))
-        : (glmKeyStatus === 'ready' ? tx('keyReadyPlaceholder') : tx('keyPlaceholder'))
-      const keyHintText = provider === 'qwen' ? tx('qwenKeyHint') : tx('keyHint')
-      const keyReadyText = provider === 'qwen' ? tx('qwenKeyReady') : tx('keyReady')
+      const allArchivesSelected = archives.length > 0 && archives.every(item => selectedArchives.includes(item.path))
 
       return h('div', { className: 'sc-ocr-page' },
         h('style', null, CSS),
@@ -1699,7 +1807,7 @@ window.__ModuleLoader__.load({
           h('section', { className: 'sc-ocr-card' },
             h('span', { className: 'sc-ocr-label' }, tx('providerLabel')),
             h('div', { className: 'sc-ocr-providerRow' },
-              [['dsh', tx('providerDsh')], ['qwen', tx('providerQwen')], ['zhipu', tx('providerZhipu')]].map(([value, label]) =>
+              [['dsh', tx('providerDsh')], ['qwen', tx('providerQwen')]].map(([value, label]) =>
                 h('button', {
                   key: value,
                   type: 'button',
@@ -1708,31 +1816,31 @@ window.__ModuleLoader__.load({
                   disabled: busy || providerBusy,
                   onClick: () => { void changeProvider(value) },
                 }, label)))),
-          glmKeyStatus === 'dsh'
+          keyStatus === 'dsh'
             ? h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
               h('p', { className: 'sc-ocr-note' }, tx('dshNote')))
             : h('section', { className: 'sc-ocr-card sc-ocr-keyHint' },
-            h('label', { className: 'sc-ocr-label', htmlFor: keyInputId }, keyLabelText),
+            h('label', { className: 'sc-ocr-label', htmlFor: keyInputId }, tx('qwenKeyLabel')),
             h('div', { className: 'sc-ocr-dirRow' },
               h('input', {
                 id: keyInputId,
                 className: 'sc-ocr-control',
                 type: 'password',
-                value: glmKey,
-                placeholder: keyPlaceholderText,
-                disabled: busy || glmKeyBusy,
+                value: keyInput,
+                placeholder: keyStatus === 'ready' ? tx('qwenKeyReadyPlaceholder') : tx('qwenKeyPlaceholder'),
+                disabled: busy || keyBusy,
                 autoComplete: 'off',
                 spellCheck: false,
-                onChange: event => setGlmKey(event.target.value),
+                onChange: event => setKeyInput(event.target.value),
               }),
               h('button', {
                 type: 'button',
                 className: 'sc-ocr-button',
-                disabled: busy || glmKeyBusy || !glmKey.trim() || !activeSessionId,
-                onClick: () => { void saveGlmKey() },
-              }, glmKeyBusy ? tx('keySaving') : tx('keySave'))),
-            h('p', { className: 'sc-ocr-note' }, glmKeyStatus === 'ready' ? keyReadyText : keyHintText),
-            glmKeyError ? h('div', { className: 'sc-ocr-error', role: 'alert' }, glmKeyError) : null),
+                disabled: busy || keyBusy || !keyInput.trim() || !activeSessionId,
+                onClick: () => { void saveKey() },
+              }, keyBusy ? tx('keySaving') : tx('keySave'))),
+            h('p', { className: 'sc-ocr-note' }, keyStatus === 'ready' ? tx('qwenKeyReady') : tx('qwenKeyHint')),
+            keyError ? h('div', { className: 'sc-ocr-error', role: 'alert' }, keyError) : null),
           h('section', { className: 'sc-ocr-card' },
             h('form', { className: 'sc-ocr-actions', style: { flexDirection: 'column', alignItems: 'stretch' }, onSubmit: handleRun },
               h('label', { className: 'sc-ocr-label', htmlFor: dirInputId }, tx('directoryLabel')),
@@ -1753,11 +1861,57 @@ window.__ModuleLoader__.load({
                   disabled: busy,
                   onClick: chooseDirectory,
                 }, tx('chooseDirectory'))),
+              h('div', { className: 'sc-ocr-archiveBox' },
+                h('div', { className: 'sc-ocr-archiveHead' },
+                  h('strong', { className: 'sc-ocr-archiveTitle' }, tx('archivesLabel')),
+                  h('span', { className: 'sc-ocr-archiveCount' }, tx('archivesSelected', { count: selectedArchives.length }))),
+                archiveLoading
+                  ? h('div', { className: 'sc-ocr-archiveEmpty' }, tx('archivesScanning'))
+                  : archiveError
+                    ? h('div', { className: 'sc-ocr-archiveEmpty' }, archiveError)
+                    : archives.length === 0
+                      ? h('div', { className: 'sc-ocr-archiveEmpty' }, archiveScannedPath ? tx('archivesEmpty') : tx('archivesHelp'))
+                      : h(React.Fragment, null,
+                        h('div', { className: 'sc-ocr-archiveToolbar' },
+                          h('label', { className: 'sc-ocr-archiveAll' },
+                            h('input', {
+                              type: 'checkbox',
+                              checked: allArchivesSelected,
+                              disabled: busy,
+                              onChange: event => toggleAllArchives(event.target.checked),
+                            }),
+                            tx('archivesSelectAll')),
+                          h('span', { className: 'sc-ocr-archiveHint' }, tx('archivesHelp'))),
+                        h('div', { className: 'sc-ocr-archiveList', role: 'group' },
+                          archives.map(item => {
+                            const selected = selectedArchives.includes(item.path)
+                            const statusLabel = item.status === 'reviewed'
+                              ? tx('archivesReviewed')
+                              : item.status === 'partial' ? tx('archivesPartial') : tx('archivesNew')
+                            return h('label', {
+                              key: item.path,
+                              className: 'sc-ocr-archiveRow',
+                              'data-selected': String(selected),
+                              title: `${item.name}${item.boxes?.length ? `\n${item.boxes.join('、')}` : ''}\n${item.path}`,
+                            },
+                              h('input', {
+                                type: 'checkbox',
+                                checked: selected,
+                                disabled: busy,
+                                onChange: event => toggleArchive(item.path, event.target.checked),
+                              }),
+                              h('span', { className: 'sc-ocr-archiveIcon' }, 'ZIP'),
+                              h('span', { className: 'sc-ocr-archiveName' }, item.name),
+                              h('span', { className: 'sc-ocr-archiveMeta' }, tx('archivesImages', { count: item.images })),
+                              h('span', { className: 'sc-ocr-archiveBadges' },
+                                h('span', { className: `sc-ocr-fileBadge ${item.status || 'new'}` }, statusLabel),
+                                item.modified > 0 ? h('span', { className: 'sc-ocr-fileBadge modified' }, tx('archivesModified')) : null))
+                          })))),
               h('div', { className: 'sc-ocr-actions' },
                 h('button', {
                   type: 'submit',
                   className: 'sc-ocr-button primary',
-                  disabled: busy || !keyReady,
+                  disabled: busy || !keyReady || archiveLoading || selectedArchives.length === 0,
                 },
                 busy ? h('span', { className: 'sc-ocr-spinner', 'aria-hidden': true }) : null,
                 busy ? tx('busy') : tx('start')))),
