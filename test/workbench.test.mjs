@@ -242,3 +242,52 @@ test('the library job reloads fresh sidecars and is scoped to its directory', as
   assert.equal(refreshed.job.rows.length, 2)
   assert.equal(refreshed.job.rows[1].images.crops.length, 1)
 })
+
+
+test('confirming a changed code marks the row edited even without an earlier edit save', async (t) => {
+  const { root, jobDir, mainCsv, htmlPath } = await fixture()
+  const server = await startWorkbenchServer({ htmlPath })
+  t.after(async () => {
+    await server.close()
+    await fsp.rm(root, { recursive: true, force: true })
+  })
+  server.registerJob({ id: 'job1', dir: root, workbenchDir: jobDir, mainCsv })
+  server.updateJob('job1', { status: 'done', progress: { phase: 'done', processed: 1, total: 1, current: null } })
+  const query = `token=${server.token}&dir=${encodeURIComponent(root)}`
+  const saved = await (await fetch(`${server.baseUrl}/api/jobs/job1/rows/0?${query}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code: '9732411890', action: 'confirm' }),
+  })).json()
+  assert.equal(saved.ok, true)
+  assert.equal(saved.row.manual, '已确认')
+  assert.equal(saved.row.modified, true)
+  assert.equal(saved.counts.confirmed, 1)
+  assert.equal(saved.counts.modified, 1)
+  const csv = await fsp.readFile(mainCsv, 'utf8')
+  assert.match(csv, /修改过/)
+  assert.match(csv, /,是\r?\n/)
+})
+
+test('a confirmed row whose code differs from the primary candidate is marked edited', async (t) => {
+  const { root, jobDir, mainCsv, htmlPath } = await fixture()
+  const table = parseCsv(await fsp.readFile(mainCsv, 'utf8'))
+  const header = table[0]
+  const row = table[1]
+  row[header.indexOf('识别编号')] = '9732411890'
+  row[header.indexOf('人工处理')] = '已确认'
+  row[header.indexOf('修改过')] = ''
+  await fsp.writeFile(mainCsv, stringifyCsv(table), 'utf8')
+  const server = await startWorkbenchServer({ htmlPath })
+  t.after(async () => {
+    await server.close()
+    await fsp.rm(root, { recursive: true, force: true })
+  })
+  server.registerJob({ id: 'job1', dir: root, workbenchDir: jobDir, mainCsv })
+  const query = `token=${server.token}&dir=${encodeURIComponent(root)}`
+  const payload = await (await fetch(`${server.baseUrl}/api/jobs/job1?${query}`)).json()
+  assert.equal(payload.ok, true)
+  assert.equal(payload.job.rows[0].manual, '已确认')
+  assert.equal(payload.job.rows[0].modified, true)
+  assert.equal(payload.job.counts.modified, 1)
+})

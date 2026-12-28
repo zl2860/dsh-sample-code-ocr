@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="48" align="right" alt="样本编码识别图标">
 
-[![Version](https://img.shields.io/badge/version-1.7.5-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
+[![Version](https://img.shields.io/badge/version-1.7.6-blue)](https://github.com/zl2860/dsh-sample-code-ocr/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-2f5e9e)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -118,7 +118,7 @@ Key 和 Base URL 必须使用同一地域。
 - 中可信度：黄色
 - 低可信度：红色
 
-图片如果有过修改记录，即使后来又点了“确认”，列表和详情里仍会保留“已修改”标记。修改记录写在样本库的 `修改过` 列，不会因为确认而丢失。
+图片如果有过修改记录，即使后来又点了“确认”，列表和详情里仍会保留“已修改”标记。修改记录写在样本库的 `修改过` 列，不会因为确认而丢失。修改后立刻点确认、自动保存还没来得及跑的情况也会被记录；旧数据里“已确认”但编号和模型首选结果不同的行，也会自动识别为已修改。
 
 修改编码后自动保存，标成“已修改”。点“确认”标成“已确认”。两种状态都算已核查。保存失败时行上会显示“没保存上”，可以点顶部重试。
 
